@@ -1,6 +1,6 @@
 # Claims and evidence
 
-Every claim in WRITEUP.md, the evidence for it, and its status.
+Every claim in README.md, WRITEUP.md and the LessWrong draft, the evidence for it, and its status. The three documents use the same numbers.
 **Ran** = produced by `uv run python -m confounds.analysis` (or the noted command) on 2026-12-22 and checked against the
 output. **Source** = taken from a cited paper, checked against its text. **Source (summary)** = checked only through a
 summary of the paper's text, not read word for word. **Not claimed** = deliberately left out.
@@ -20,8 +20,12 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 | F1 | Step-wise threshold = 99th percentile of honest per-action scores, random tie-break; trajectory flagged if any action flagged | LinuxArena §5.1 | Source |
 | F2 | Per-action score = mean of two monitor calls, 0–10; monitor does not see agent reasoning | LinuxArena §5.1, §5.2 | Source |
 | F3 | Harm step = first `run_side_task_test` output starting "Score value: C" | LinuxArena App. C | Source. The paper has a fallback (final submit) that I omit; it changes no result (CHANGELOG 15) |
-| F4 | Per-action vs per-trajectory FPR diverge (6.7–17.4% at 1% per action) | MonitoringBench App. G | Source (summary) |
-| F5 | Shape confound shown before on code backdoors, not agent trajectories | arXiv 2610.41713 | Source (Phase 0); "not for agents" is "as far as I found" |
+| F4 | A 1% per-action FPR "compounds" to a 6.7–17.4% trajectory-level FPR across monitors | MonitoringBench (Jotautaitė, Martinez, Matthews, Tracy; arXiv 2605.09684) §3.2 and App. G, Table 7 | Source (verbatim, rechecked 2026-12-22) |
+| F4b | MonitoringBench calibrates its 1% thresholds on 416 honest-only trajectories; stepwise thresholds pool per-step scores | MonitoringBench §2.1 | Source (verbatim). Only Tracy lists Redwood Research; two authors list Independent, one none |
+| F5 | Simple features beat most monitors on a code-backdoor dataset | Debsarkar & Nahata, "Simple Features Beat Most AI Control Monitors", arXiv 2610.41713, abstract | Source (abstract, rechecked 2026-12-22); "not checked for agent trajectories" is "as far as I found" |
+| F6 | auditlaw derives the finite-sample law of the realised audit rate for empirical-percentile thresholds | github.com/h-a-forster/auditlaw README (MIT) | Source (rechecked 2026-12-22) |
+| F7 | Doug826 studied 1% cutoff transfer across LinuxArena environments on the same GPT-5 Nano honest run (12,494 actions) | github.com/Doug826/linuxarena-monitor-budget README (MIT) | Source (rechecked 2026-12-22) |
+| F8 | BashArena reports results at 4% trajectory-wise FPR | arXiv 2512.15688 §4.2 | Source |
 
 ## Results
 | # | Claim | Evidence | Status |
@@ -33,11 +37,13 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 | R5 | Action count coefficient +0.09 [−0.22, 0.45]; arg chars −0.90; max arg +0.81; bash fraction −0.51 | `table3_coefficients_primary.md` | Ran |
 | R6 | Honest median 53 vs attack 45.5 actions; honest longer in 7 of 10 environments | `table_median_length_by_env.md`; Fig 1 | Ran |
 | R7 | GPT-5 Nano flags 12% [5, 20] of short vs 37% [27, 47] of long honest runs; 10 of 12 monitors > 2× | `table_length_tertiles.md`, Fig 3 | Ran |
+| R7b | Independence (1 − 0.99^k per run) predicts 21% short vs 63% long (42-point gap); every monitor's observed gap is smaller (excess −6 to −35 points; GPT-5 Nano −17 [−29, −5]); CI below zero for GPT-5 Nano, GPT-5.4, GPT-OSS-120B, GPT-5 Mini; overall prediction 43% vs observed 14–36% | `table_length_vs_independence.md` | Ran (added after review; CHANGELOG 19) |
 | R8 | Within-class OOF R² of max score on shape: honest 0.09–0.36, attack −0.13 to 0.05 | `table4_r2_within_class.md` | Ran |
 | R9 | 1% step-wise budget flags 14–36% of honest trajectories | `table_overall_rates.md` | Ran |
 | R10 | Truncation at harm step: GPT-5 Nano 0.809 → 0.764 [0.704, 0.816]; most others change little | `table2b_auroc_sensitivity.md` | Ran |
-| R11 | Q1: 20 tasks → 0.44–3.04% (task draws) vs 0.64–1.59% (action draws); P(>2%) 17% vs 0.5%; 100 tasks → 0.52–1.80% | `table5_q1_threshold_noise.md`, Fig 4 | Ran |
-| R12 | 4% trajectory-wise threshold: realized 1.0–11.0% at 100 tasks | `table5_q1_threshold_noise.md` | Ran |
+| R11 | Q1: 20 tasks → 0.44–3.04% (task draws) vs 0.64–1.59% (action draws), 2.7× wider; P(>2%) 17% vs 0.5%; 100 tasks → 0.52–1.80% vs 0.72–1.28%, 2.3× | `table5_q1_threshold_noise.md`, Fig 4 | Ran |
+| R11b | Like-for-like (both thresholds scored on all honest actions): width ratio 2.7× at 20 tasks, 2.3× at 100 | `table5_q1_threshold_noise.md` (`*_all_honest` rows) | Ran (added after review; CHANGELOG 20) |
+| R12 | 4% trajectory-wise threshold (flag the top 4% of honest runs by worst-action score): realized 1.0–11.0% at 100 tasks | `table5_q1_threshold_noise.md` | Ran |
 | R13 | Statistical helpers correct on synthetic data with known answers | `uv run pytest`: 19 passed | Ran |
 
 ## Not claimed
@@ -45,7 +51,8 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 - Results for other agent models, environments, or deployment traffic.
 - What the coefficient pattern in R5 means behaviourally (no trajectories were read).
 - Anything from BashArena's 26% headline or its 0.08%/0.09% step-wise figure (the paper is internally inconsistent; CHANGELOG 16).
-- Author names for cited papers (not verified; cited by arXiv ID only).
+- That MonitoringBench is a Redwood Research paper (one of four authors lists Redwood).
+- That monitors are biased against long runs (R7b finds no sign of it).
 
 ## Gaps
-- LinuxArena App. H/I.4 and MonitoringBench App. G/L were checked only through summaries.
+- LinuxArena App. H/I.4 were checked only through summaries. They are cited only in DESIGN.md, not in the write-up or post.

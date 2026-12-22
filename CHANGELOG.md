@@ -65,3 +65,19 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
     a sensitivity row `auroc_excl_unlinked_honest` (shape A+B refit 0.628 [0.540, 0.708]; GPT-5 Nano 0.810). Docs corrected.
 18. Markdown tables now use 4 significant figures instead of 3 decimals, so small Q1 rates (e.g. 0.0044) are visible.
     CSV values were never rounded; no number changed.
+
+## 2026-12-22: reviewer-prompted additions (after results; exploratory, not pre-registered)
+19. Independence baseline for the length effect. A reviewer pointed out that any-action flagging makes longer runs
+    more likely to be flagged even with no length bias in the monitor. For each honest run with k scored actions,
+    the independence prediction is 1 - 0.99^k. New table `table_length_vs_independence`: observed vs predicted flag
+    rates in the shortest and longest thirds, and the "excess gap" (observed long-minus-short gap minus predicted gap)
+    with a cluster-bootstrap CI. Result: every monitor's observed gap is *smaller* than predicted (excess −0.06 to
+    −0.35; CI below zero for 4 of 12). The length gradient is fully accounted for by any-action flagging. This
+    replaces my earlier framing that monitors are "skewed by length".
+20. Like-for-like Q1 comparison. The original action-draw baseline was evaluated on the actions it did not draw,
+    and the task-draw threshold on held-out tasks, so the two were scored on different sets. Added columns that
+    score both thresholds on the same set (all honest actions, calibration included). The width ratio is unchanged
+    (2.71x at 20 tasks, 2.30x at 100). No existing number changed; no new random draws were added.
+21. Fig 3 now draws the independence prediction on the honest panel. `percentile_ci` returns NaN instead of crashing
+    when every bootstrap draw is NaN (for example, a length third with no honest runs); covered by a new test.
+    Engineering only; no published number changed.

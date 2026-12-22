@@ -115,3 +115,8 @@ def test_oof_r2():
     assert oof_r2(y, y) == 1.0
     assert oof_r2(y, np.full(4, y.mean())) == 0.0
     assert oof_r2(y, y[::-1]) < 0
+
+
+def test_percentile_ci_all_nan_returns_nan():
+    lo, hi = percentile_ci(np.array([np.nan, np.nan]))
+    assert np.isnan(lo) and np.isnan(hi)

@@ -91,6 +91,8 @@ def cluster_bootstrap(
 def percentile_ci(draws: np.ndarray, level: float = 0.95) -> tuple[float, float]:
     d = np.asarray(draws, dtype=float)
     d = d[~np.isnan(d)]
+    if len(d) == 0:
+        return float("nan"), float("nan")
     a = (1 - level) / 2
     return float(np.quantile(d, a)), float(np.quantile(d, 1 - a))
 

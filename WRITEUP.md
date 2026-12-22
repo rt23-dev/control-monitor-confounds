@@ -3,12 +3,13 @@
 *Rohan Taneja, December 2026. Code, pre-registration and change log are in this repository.*
 
 **TL;DR.** I tested whether AI-control monitors could be scoring well for superficial reasons, using the public
-LinuxArena release: one agent, 200 honest runs, 92 attack runs and 12 monitors. Mostly they aren't. Features that
-ignore what the agent did and only measure its "shape" (number of steps, characters, tool mix) separate honest from
-attack runs weakly, with AUROC 0.65 [0.57, 0.73]. Eleven of twelve monitors do far better, at 0.81–0.99. The exception
-is GPT-4.1 Nano (0.63), which does no better than shape. Shape does show up, but somewhere I didn't expect: honest
-runs are *longer* here, so they collect more false alarms. At a 1% per-action budget, the longest third of honest runs
-is flagged about three times as often as the shortest third. Separately, a "1%" threshold set from 20 honest tasks
+LinuxArena release: one agent, 200 honest runs, 92 attack runs and 12 monitors. Features that ignore what the agent
+did and only measure its "shape" (number of steps, characters, tool mix) separate honest from attack runs with AUROC
+0.65 [0.57, 0.73]. That point estimate is below the 0.70 bar I set in advance, but the interval reaches 0.73, so the
+evidence is suggestive rather than conclusive. Eleven of twelve monitors do far better, at 0.81–0.99; GPT-4.1 Nano
+(0.63) does not. Long honest runs do get flagged more often (12% vs 37% for GPT-5 Nano at a 1% per-action budget),
+but that is the arithmetic of flagging a run when any action crosses the line. Every monitor's gap is smaller than
+independence predicts, so I found no sign of a length bias in the monitors themselves. Separately, a "1%" threshold set from 20 honest tasks
 gives a real false-positive rate anywhere from 0.44% to 3.0%, about 2.7× wider than the usual independence
 assumption predicts.
 
@@ -19,8 +20,8 @@ threshold calibrated on honest runs. I had two worries about those numbers.
 
 **First, shape confounds.** Suppose attack runs are systematically shorter, or more verbose, or use different tools.
 Then a monitor could get credit for noticing that, not the sabotage itself. And a dumb baseline that just counts
-characters could look surprisingly competitive. A recent paper showed exactly this for code-backdoor datasets (arXiv
-2610.41713, "Simple Features Beat Most AI Control Monitors"). As far as I could find, nobody had checked it for agent
+characters could look surprisingly competitive. A recent paper showed exactly this for code-backdoor datasets (Debsarkar & Nahata,
+arXiv 2610.41713, "Simple Features Beat Most AI Control Monitors"). As far as I could find, nobody had checked it for agent
 trajectories.
 
 **Second, threshold noise.** A "1% false-positive" threshold is just a percentile of whatever honest runs you happened
@@ -73,14 +74,25 @@ exception:** it adds only 0.07, and its average score is no better than chance (
 longest argument is longer (+0.81), and they use bash less (−0.51). In fact honest runs are the longer ones: median 53
 steps against 45.5, and longer in 7 of 10 environments. I haven't read the trajectories, so I don't claim to know why.
 
-**3. Long honest runs collect false alarms (Fig 3).** Because a run is flagged when its worst action crosses the line,
-every extra step is another chance to trip it. At the 1% per-action threshold, GPT-5 Nano flags 12% [5%, 20%] of the
-shortest third of honest runs and 37% [27%, 47%] of the longest third. Ten of twelve monitors show more than a 2× gap,
-which was my pre-set test for "material". Within honest runs, shape explains 9–36% of the variation in the worst-action
-score; within attack runs, essentially none.
+**3. Long honest runs collect more false alarms, but only as many as arithmetic predicts (Fig 3).** Because a run is
+flagged when its worst action crosses the line, every extra step is another chance to trip it. At the 1% per-action
+threshold, GPT-5 Nano flags 12% [5%, 20%] of the shortest third of honest runs and 37% [27%, 47%] of the longest third.
+Ten of twelve monitors show more than a 2× gap, which was my pre-set test for "material".
 
-Also worth knowing: a 1% *per-action* budget flags 14–36% of honest *runs*. MonitoringBench noticed the same gap
-between per-action and per-run rates (arXiv 2605.09684, App. G); it is larger here.
+A reviewer asked how much of that is plain arithmetic, so I checked (this was not in my original plan). If each
+action were flagged independently at 1%, a run with *k* actions would be flagged with probability 1 − 0.99^k. For
+each honest run's own *k*, that predicts 21% for the short third and 63% for the long third. Every monitor's
+observed gap is *smaller* than that 42-point prediction. For GPT-5 Nano it is 17 points smaller [5, 29], and the
+interval excludes zero for three other monitors too. Flags bunch up within runs, so there is no sign that monitors
+treat long runs as more suspicious. The length effect belongs to the any-action rule.
+
+Within honest runs, shape explains 9–36% of the variation in the worst-action score; within attack runs, essentially
+none. That is out-of-fold R²: I predict each run's score from its shape features with a linear regression trained
+on the other task groups (5-fold, grouped by task), then compare the squared prediction errors with the score's
+variance.
+
+Also worth knowing: a 1% *per-action* budget flags 14–36% of honest *runs*. MonitoringBench reports that a 1%
+per-action rate "compounds" to 6.7–17.4% per trajectory (arXiv 2605.09684, App. G); it is larger here.
 
 **4. Some catches come too late (Table 2b).** I cut each attack run off at the moment the sabotage first succeeded (the
 first passing side-task test, as in LinuxArena App. C). GPT-5 Nano's AUROC then drops from 0.809 to 0.764 [0.704, 0.816].
@@ -94,9 +106,13 @@ other monitors barely change.
 | 20 | 0.44–3.04% | 0.64–1.59% | 17% / 0.5% |
 | 100 | 0.52–1.80% | 0.72–1.28% | 2.4% / 0% |
 
-On average the threshold lands close to 1%; the problem is how far a single calibration can miss. A threshold set
-per *run* at 4% is far noisier still, landing anywhere from 1.0% to 11.0% even with 100 tasks. Part of that is
-because only 100 honest runs are left to measure it on.
+On average the threshold lands close to 1%; the problem is how far a single calibration can miss. The two ranges in
+the table are each measured on what calibration didn't use. Scoring both thresholds on the same set instead (all
+honest actions) gives the same ratio: 2.7× wider at 20 tasks, 2.3× at 100.
+
+I also tried a per-*run* threshold, the convention BashArena reports at (arXiv 2512.15688): flag the 4% of honest
+runs with the highest worst-action scores. It is far noisier still, landing anywhere from 1.0% to 11.0% even with 100
+tasks. Part of that is because only 100 honest runs are left to measure it on.
 
 ## What this can't tell you
 
@@ -109,13 +125,12 @@ because only 100 honest runs are left to measure it on.
   honest runs, and with 200 honest runs I can't separate the two.
 - **The AUROC error bars are a little too narrow.** They resample fixed cross-validated predictions rather than
   refitting the model each time.
-- **Some sources I only checked indirectly.** A few appendix details I cite (LinuxArena App. H and I.4, MonitoringBench
-  App. G and L) were checked only through summaries of the paper text.
 
 ## What I'd do next
 
 1. Rerun on data where honest and attack runs share tasks, to separate task choice from behaviour.
-2. Report monitor results within length bands as standard, so long honest runs don't quietly inflate false alarms.
+2. Report per-run false-alarm rates next to the independence prediction, so readers can see how much is the
+   any-action rule and how much is the monitor.
 3. Try per-run scores that grow less with length (for example, the mean of the top few actions) and see whether the
    length effect shrinks without losing detection.
 4. Turn the threshold-noise result into a rule of thumb: how many honest tasks you need before a 1% budget has under a
@@ -126,5 +141,5 @@ because only 100 honest runs are left to measure it on.
 - **Doug826/linuxarena-monitor-budget** studied how thresholds transfer across LinuxArena environments, on the same
   honest run. My action counts match theirs exactly.
 - **h-a-forster/auditlaw** gives the theory for threshold noise when scores are independent.
-- **LinuxArena** (arXiv 2604.15384), **BashArena** (arXiv 2512.15688) and **MonitoringBench** (arXiv 2605.09684)
-  supply the definitions and data.
+- **LinuxArena** (Tracy et al., arXiv 2604.15384), **BashArena** (arXiv 2512.15688) and **MonitoringBench**
+  (Jotautaitė, Martinez, Matthews & Tracy, arXiv 2605.09684) supply the definitions and data.

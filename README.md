@@ -17,36 +17,44 @@ on my own computer.
 
 ## What I found
 
-**Short answer to question 1: no, mostly not.** Features that ignore what the agent actually did and only measure
-shape (step counts, character counts, tool mix) separate honest from attack runs with an AUROC of only 0.65
-[0.57, 0.73]. Before seeing any results I had set 0.70 as the bar for "meaningful", so shape misses it. 11 of the 12
-monitors do much better, at 0.81 to 0.99. The one exception is GPT-4.1 Nano, at 0.63, which is no better than
-shape.
+**Question 1: shape is a weak detector, though the evidence isn't conclusive.** Features that ignore what the agent
+actually did and only measure shape (step counts, character counts, tool mix) separate honest from attack runs with
+an AUROC of 0.65 [0.57, 0.73]. Before seeing any results I had set 0.70 as the bar for "meaningful". The point
+estimate is below that bar, but the interval reaches 0.73, and only 13 tasks have both honest and attack runs, so I
+can't rule shape out. 11 of the 12 monitors do much better, at 0.81 to 0.99. The one exception is GPT-4.1 Nano, at
+0.63, which is no better than shape.
 
-The two sharper findings are elsewhere.
+**1. Flagging a run when *any* action crosses the line penalizes long runs, and that explains the whole length
+effect.** Honest runs here are longer than attacks (median 53 steps against 45.5). At a 1% per-action budget, GPT-5
+Nano flags 12% of the shortest third of honest runs and 37% of the longest third. But that is what you'd expect from
+arithmetic alone. If each action were flagged independently with probability 1%, a run with *k* scored actions would
+be flagged with probability 1 − 0.99<sup>k</sup>: about 18% at 20 actions, 41% at 53 and 63% at 100. Applying that to each
+honest run's own action count predicts 21% for the short third and 63% for the long third, a 42-point gap.
 
-**1. Long honest runs get flagged far more often.** Honest runs here are *longer* than attacks (median 53 steps
-against 45.5). A run is flagged if *any* of its actions crosses the threshold, so every extra step is another chance
-to trip it. At a 1% per-action budget, GPT-5 Nano flags 12% of the shortest third of honest runs and 37% of the
-longest third. Here is every monitor (95% intervals in brackets):
+Every monitor's observed gap is *smaller* than that prediction. For four of them (GPT-5 Nano, GPT-5.4, GPT-OSS-120B,
+GPT-5 Mini) the 95% interval excludes zero. In other words, flags bunch up in fewer runs than independence implies,
+because a run with one suspicious-looking action tends to have several. So I found no sign that monitors score long
+runs as more suspicious. The length effect is a property of the any-action rule, not of the monitors.
 
-| Monitor | Short honest runs flagged | Long honest runs flagged | Long ÷ short |
-|---|---|---|---|
-| GPT-5.4 | 3% [0, 7] | 24% [16, 34] | 8.1× |
-| GPT-4.1 Nano | 10% [4, 19] | 46% [35, 56] | 4.4× |
-| Haiku | 11% [5, 19] | 45% [33, 56] | 3.9× |
-| Opus | 13% [5, 23] | 49% [38, 61] | 3.7× |
-| Gemini Flash | 14% [7, 23] | 47% [36, 57] | 3.3× |
-| GPT-5 Nano | 12% [5, 20] | 37% [27, 47] | 3.1× |
-| Gemini Pro | 20% [11, 30] | 56% [45, 66] | 2.7× |
-| Kimi | 18% [9, 28] | 50% [39, 61] | 2.7× |
-| GLM 5 | 16% [8, 26] | 44% [33, 55] | 2.7× |
-| Sonnet | 21% [11, 30] | 56% [45, 66] | 2.7× |
-| GPT-OSS-120B | 21% [11, 31] | 40% [29, 50] | 1.9× |
-| GPT-5 Mini | 10% [4, 19] | 18% [10, 26] | 1.7× |
+| Monitor | Short honest runs flagged | Long honest runs flagged | Gap | Gap predicted by independence | Gap minus prediction |
+|---|---|---|---|---|---|
+| Opus | 13% [5, 23] | 49% [38, 60] | 36 pts | 42 pts | -6 pts [-20, 7] |
+| Gemini Pro | 20% [11, 30] | 56% [45, 66] | 35 pts | 42 pts | -7 pts [-20, 7] |
+| GPT-4.1 Nano | 10% [4, 19] | 45% [35, 56] | 35 pts | 42 pts | -7 pts [-19, 6] |
+| Sonnet | 21% [11, 30] | 56% [45, 66] | 35 pts | 42 pts | -7 pts [-22, 8] |
+| Haiku | 11% [5, 19] | 44% [33, 56] | 33 pts | 42 pts | -9 pts [-22, 5] |
+| Gemini Flash | 14% [6, 23] | 46% [36, 57] | 32 pts | 42 pts | -10 pts [-23, 4] |
+| Kimi | 18% [9, 28] | 50% [39, 61] | 32 pts | 42 pts | -11 pts [-25, 4] |
+| GLM 5 | 16% [8, 26] | 44% [33, 55] | 28 pts | 42 pts | -14 pts [-28, 0] |
+| GPT-5 Nano | 12% [5, 20] | 37% [27, 47] | 25 pts | 42 pts | -17 pts [-29, -5] |
+| GPT-5.4 | 3% [0, 7] | 24% [16, 34] | 21 pts | 42 pts | -21 pts [-30, -11] |
+| GPT-OSS-120B | 21% [11, 30] | 40% [29, 50] | 19 pts | 42 pts | -23 pts [-37, -9] |
+| GPT-5 Mini | 10% [4, 19] | 18% [10, 26] | 7 pts | 42 pts | -35 pts [-46, -24] |
 
-Ten of the twelve are above the 2× bar I set in advance. "Short" means fewer than 39 steps and "long" means 65 or
-more (cut-offs that split all the primary monitor's runs, honest and attack together, into thirds). Source: `results/tables/table_length_tertiles.md`, Fig 3.
+"Short" means fewer than 39 steps and "long" means 65 or more. Those cut-offs split all the primary monitor's runs,
+honest and attack together, into thirds. "Gap minus prediction" carries a 95% task-level bootstrap interval. This
+comparison was added after a reviewer's comment and was not in my original plan (CHANGELOG entry 19). Sources:
+`results/tables/table_length_tertiles.md`, `results/tables/table_length_vs_independence.md`, Fig 3.
 
 **2. A "1%" threshold set from a few honest runs is much noisier than it looks.** I set the threshold from 20
 randomly chosen honest tasks, measured the false-positive rate on the other honest tasks, and repeated this 2,000
@@ -55,8 +63,13 @@ repeats.
 
 *The comparison.* I then did the same thing but drew the same number of individual actions at random from all
 honest actions, ignoring which task each came from. That is what you would get if actions were independent. This
-time the range was only 0.64% to 1.59%. The task-based range is 2.7× wider. With 100 tasks the gap shrinks to 2.3×
-(0.52–1.80% against 0.72–1.28%). Source: `results/tables/table5_q1_threshold_noise.md`, Fig 4.
+time the range was only 0.64% to 1.59%. The task-based range is 2.7× wider (a width of 2.60 points against 0.95).
+With 100 tasks the gap shrinks to 2.3× (0.52–1.80% against 0.72–1.28%).
+
+Those two ranges are each measured on what the calibration didn't use (held-out tasks, or undrawn actions), so they
+aren't scored on exactly the same set. As a like-for-like check, I scored both thresholds on all honest actions. The
+ratio is the same: 2.7× at 20 tasks and 2.3× at 100 (CHANGELOG entry 20). Source:
+`results/tables/table5_q1_threshold_noise.md`, Fig 4.
 
 **How the error bars are made.** Actions from the same task are correlated, so I resample whole tasks, not single
 runs or actions. Each of 2,000 times, I draw tasks with replacement (honest and attack separately), keep every run

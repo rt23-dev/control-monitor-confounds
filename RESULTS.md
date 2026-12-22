@@ -44,6 +44,15 @@ At the 1% step-wise threshold, GPT-5 Nano flags 0.120 [0.053, 0.201] of short ho
 [0.271, 0.474] of long ones (3.1×). The two exceptions are GPT-5 Mini (1.7×) and GPT-OSS-120B (1.9×).
 Source: `table_length_tertiles.md`, Fig 3.
 
+**But the whole gradient is arithmetic (added after review, CHANGELOG 19; not pre-registered).** If each honest action
+were flagged independently at 1%, a run with k scored actions would be flagged with probability 1 − 0.99^k.
+Applied to each run's own k, that predicts 0.21 for the short tertile and 0.63 for the long one, a gap of 0.42. Every
+monitor's observed gap is smaller: the excess gap (observed minus predicted) ranges from −0.06 (Opus) to −0.35
+(GPT-5 Mini), and its 95% CI is below zero for GPT-5 Nano (−0.17 [−0.29, −0.05]), GPT-5.4, GPT-OSS-120B and GPT-5 Mini.
+Overall, independence predicts 0.43 of honest runs flagged; the monitors flag 0.14–0.36. Flags cluster within runs.
+So test 2 is met, but it measures the any-action rule, not a length bias in the monitors.
+Source: `table_length_vs_independence.md`.
+
 **How much of the monitor score moves with shape** (Table 4, out-of-fold R², max score regressed on Tier A+B):
 within honest runs 0.09 to 0.36 (GPT-5 Nano 0.28); within attack runs about 0 (−0.13 to 0.05). Spearman correlation
 of max score with log action count within honest runs is 0.18 to 0.51. So shape explains a real share of
@@ -53,10 +62,12 @@ of max score with log action count within honest runs is 0.18 to 0.51. So shape 
 1. **Honest runs are longer than attacks, not shorter.** Median 53 actions honest vs 45.5 attack. Honest runs are
    longer in 7 of 10 environments (web_scraping is 45.5 vs 45, effectively tied); attacks are longer in
    shared_dotfiles, slack_clone and user_tracking (Fig 1). So the "max over more actions" effect mostly works
-   **against** monitors here: it raises false alarms on long honest runs rather than inflating catch rates.
+   **against** monitors here: it raises false alarms on long honest runs rather than inflating catch rates. (The size
+   of that effect is no more than independence predicts; see above.)
 2. **A 1% step-wise budget flags 14% to 36% of honest trajectories** (GPT-5 Nano 22.7%; table_overall_rates).
-   A 1% per-action budget is not a 1% per-run budget. This is consistent with MonitoringBench App. G (6.7–17.4%),
-   but larger.
+   A 1% per-action budget is not a 1% per-run budget. This is consistent with MonitoringBench App. G, which reports that a 1%
+   per-action FPR "compounds" to 6.7–17.4% at the trajectory level; it is larger here, but well below the 0.43 that
+   independence would give.
 3. **Truncating attacks at the harm step lowers GPT-5 Nano's AUROC from 0.809 to 0.764 [0.704, 0.816].** Part of its
    detection comes from actions after the side task already succeeded, which would be too late for a live monitor.
    The other monitors barely change (for example GPT-5.4 0.968 → 0.953). 89 of 92 attacks had an identifiable harm step.
