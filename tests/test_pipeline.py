@@ -117,3 +117,27 @@ def test_q1_task_draws_and_action_draws_agree_without_clustering():
     s = S[S.n_tasks == 50].set_index("quantity")["mean"]
     # synthetic actions are i.i.d. across tasks, so both draws give the same mean realised FPR
     assert s["stepwise_fpr"] == pytest.approx(s["stepwise_fpr_action_draw"], abs=0.004)
+
+
+def test_action_rate_by_length_separates_length_bias_from_run_length():
+    n = np.repeat([20, 50, 100], 40)
+    tert = np.repeat([0, 1, 2], 40)
+    groups = np.arange(120)
+    blind = A.action_rate_by_length(0.01 * n, n, tert, groups)  # same rate per action at every length
+    assert blind["diff_long_minus_short"] == pytest.approx(0)
+    biased = A.action_rate_by_length(np.where(tert == 2, 0.03, 0.01) * n, n, tert, groups)
+    assert biased["diff_long_minus_short"] == pytest.approx(0.02)
+    assert biased["diff_ci_lo"] > 0
+
+
+def test_clustered_flags_can_hide_length_bias_from_the_per_run_rate():
+    # Long runs are flagged 3x as often per action, but every flag falls in a few runs.
+    n, tert = np.repeat([20, 100], 100), np.repeat([0, 2], 100)
+    flags = np.zeros(200)
+    flags[:20] = 1  # short: 20 flags over 2,000 actions = 1%
+    flags[100:110] = 30  # long: 300 flags over 10,000 actions = 3%, all in 10 runs
+    per_run_gap = (flags[100:] > 0).mean() - (flags[:100] > 0).mean()
+    independence_gap = (1 - 0.99**100) - (1 - 0.99**20)
+    assert per_run_gap < independence_gap  # "below the independence line" ...
+    out = A.action_rate_by_length(flags, n, tert, np.arange(200))
+    assert out["diff_long_minus_short"] == pytest.approx(0.02)  # ... does not mean "no length bias"

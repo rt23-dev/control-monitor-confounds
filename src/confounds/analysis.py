@@ -221,6 +221,32 @@ def build_xy(d: pd.DataFrame, prefix=""):
     return A, np.hstack([A, B]), np.hstack([A, B, C])
 
 
+def action_rate_by_length(n_flagged, n_actions, tertile, groups, seed=SEED) -> dict:
+    """Share of honest ACTIONS flagged in short vs long runs, with a task-bootstrap CI for long minus short.
+
+    Unlike the per-run flag rate, this does not grow with length for a monitor that treats every action alike,
+    so it tests length sensitivity directly. The threshold is held fixed across replicates.
+    """
+    n_flagged, n_actions, tertile = (np.asarray(x) for x in (n_flagged, n_actions, tertile))
+
+    def rate(i, k):
+        j = i[tertile[i] == k]
+        return n_flagged[j].sum() / n_actions[j].sum() if len(j) else np.nan
+
+    everyone = np.arange(len(n_actions))
+    draws = cluster_bootstrap(groups, groups, lambda i, _: rate(i, 2) - rate(i, 0), N_BOOT, seed)
+    lo, hi = percentile_ci(draws)
+    short, medium, long = (rate(everyone, k) for k in range(3))
+    return {
+        "action_rate_short": short,
+        "action_rate_medium": medium,
+        "action_rate_long": long,
+        "diff_long_minus_short": long - short,
+        "diff_ci_lo": lo,
+        "diff_ci_hi": hi,
+    }
+
+
 def q3_monitor(T, mruns, monitor, tertile_cuts, agent_fp_calls=None):
     hid = mruns[(mruns.monitor == monitor) & (mruns.cls == "honest")].run_id.iloc[0]
     aid = mruns[(mruns.monitor == monitor) & (mruns.cls == "attack")].run_id.iloc[0]
@@ -419,6 +445,14 @@ def q3_monitor(T, mruns, monitor, tertile_cuts, agent_fp_calls=None):
         "attack_catch_at_1pct_stepwise": d[d.y == 1].flag.mean(),
     }
     overall["_indep"] = indep
+    n_flagged = np.array([flag_prob(s, t, ptie).sum() for s in h.scores])
+    overall["_action_rate"] = {
+        "monitor": monitor,
+        **action_rate_by_length(n_flagged, [len(s) for s in h.scores], ht_, hg_),
+        "flags_per_flagged_run": n_flagged.sum() / hf_.sum(),
+        "indep_flags_per_flagged_run": n_flagged.sum() / he_.sum(),
+        "share_of_flags_in_top_10_runs": np.sort(n_flagged)[::-1][:10].sum() / n_flagged.sum(),
+    }
     return d, preds, rows, tert_rows, overall
 
 
@@ -724,6 +758,7 @@ def main():
         "table_length_tertiles",
     )
     write(pd.DataFrame([o.pop("_indep") for o in overall]), "table_length_vs_independence")
+    write(pd.DataFrame([o.pop("_action_rate") for o in overall]), "table_action_rate_by_length")
     write(pd.DataFrame(overall), "table_overall_rates")
     d, preds = keep[PRIMARY]
     write(coefficients(d), "table3_coefficients_primary")

@@ -73,7 +73,7 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
     rates in the shortest and longest thirds, and the "excess gap" (observed long-minus-short gap minus predicted gap)
     with a cluster-bootstrap CI. Result: every monitor's observed gap is *smaller* than predicted (excess −0.06 to
     −0.35; CI below zero for 4 of 12). The length gradient is fully accounted for by any-action flagging. This
-    replaces my earlier framing that monitors are "skewed by length".
+    replaces my earlier framing that monitors are "skewed by length". [The "fully accounted for" conclusion is wrong; see 22.]
 20. Like-for-like Q1 comparison. The original action-draw baseline was evaluated on the actions it did not draw,
     and the task-draw threshold on held-out tasks, so the two were scored on different sets. Added columns that
     score both thresholds on the same set (all honest actions, calibration included). The width ratio is unchanged
@@ -81,3 +81,15 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
 21. Fig 3 now draws the independence prediction on the honest panel. `percentile_ci` returns NaN instead of crashing
     when every bootstrap draw is NaN (for example, a length third with no honest runs); covered by a new test.
     Engineering only; no published number changed.
+
+## 2026-12-22: correction to entry 19 (after results; exploratory)
+22. Entry 19 concluded that the length gradient is fully explained by any-action flagging, and the docs said there was
+    no sign of length bias in the monitors. That does not follow. Flags cluster within runs, which lowers the per-run
+    rate and can hide a higher per-action rate in long runs. New table `table_action_rate_by_length` tests this
+    directly with the share of honest actions flagged by length third. The long-minus-short difference is above zero
+    for GPT-5.4 (+1.24 points [0.27, 2.44]) and marginally for GPT-5 Nano (+0.66 [0.03, 1.35]); the other ten CIs
+    include zero. README, WRITEUP, RESULTS and CLAIMS corrected. No previously published number changed. Two tests
+    added, one showing that clustering can hide a planted length bias.
+23. Correction: WRITEUP described auditlaw's theory as covering only independent, continuous scores. Its README covers
+    discrete scores too. Entry 5's reason for using an empirical baseline (that auditlaw's closed forms assume
+    continuous scores) was therefore wrong; clustering within tasks is the reason that stands.

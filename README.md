@@ -24,17 +24,23 @@ estimate is below that bar, but the interval reaches 0.73, and only 13 tasks hav
 can't rule shape out. 11 of the 12 monitors do much better, at 0.81 to 0.99. The one exception is GPT-4.1 Nano, at
 0.63, which is no better than shape.
 
-**1. Flagging a run when *any* action crosses the line penalizes long runs, and that explains the whole length
-effect.** Honest runs here are longer than attacks (median 53 steps against 45.5). At a 1% per-action budget, GPT-5
-Nano flags 12% of the shortest third of honest runs and 37% of the longest third. But that is what you'd expect from
-arithmetic alone. If each action were flagged independently with probability 1%, a run with *k* scored actions would
+**1. Flagging a run when *any* action crosses the line penalizes long runs, even if the monitor ignores length.** Honest runs here are longer than attacks (median 53 steps against 45.5). At a 1% per-action budget, GPT-5
+Nano flags 12% of the shortest third of honest runs and 37% of the longest third. But arithmetic
+alone predicts a large gap. If each action were flagged independently with probability 1%, a run with *k* scored actions would
 be flagged with probability 1 − 0.99<sup>k</sup>: about 18% at 20 actions, 41% at 53 and 63% at 100. Applying that to each
 honest run's own action count predicts 21% for the short third and 63% for the long third, a 42-point gap.
 
 Every monitor's observed gap is *smaller* than that prediction. For four of them (GPT-5 Nano, GPT-5.4, GPT-OSS-120B,
 GPT-5 Mini) the 95% interval excludes zero. In other words, flags bunch up in fewer runs than independence implies,
-because a run with one suspicious-looking action tends to have several. So I found no sign that monitors score long
-runs as more suspicious. The length effect is a property of the any-action rule, not of the monitors.
+because a run with one suspicious-looking action tends to have several.
+
+**That does not show the monitors are free of length bias.** An earlier version of this page said it did, and that was
+wrong: clustering lowers the per-run rate and can hide a real effect. The direct test is the share of *actions*
+flagged, which shouldn't change with length if a monitor treats every action alike. For GPT-5.4 it rises from 0.12% in
+short runs to 1.36% in long ones (+1.24 points [0.27, 2.44]). For GPT-5 Nano it rises from 0.60% to 1.26% (+0.66
+[0.03, 1.35]), only just clear of zero. For the other ten the interval includes zero, and four of them point the other way.
+So there is some evidence of a length effect in two monitors and no clear answer for the rest. With twelve
+comparisons, one marginal result is unsurprising, and long runs are also different tasks, so length may not be the cause.
 
 | Monitor | Short honest runs flagged | Long honest runs flagged | Gap | Gap predicted by independence | Gap minus prediction |
 |---|---|---|---|---|---|
@@ -53,8 +59,9 @@ runs as more suspicious. The length effect is a property of the any-action rule,
 
 "Short" means fewer than 39 steps and "long" means 65 or more. Those cut-offs split all the primary monitor's runs,
 honest and attack together, into thirds. "Gap minus prediction" carries a 95% task-level bootstrap interval. This
-comparison was added after a reviewer's comment and was not in my original plan (CHANGELOG entry 19). Sources:
-`results/tables/table_length_tertiles.md`, `results/tables/table_length_vs_independence.md`, Fig 3.
+comparison and the per-action test were added after I had seen results and were not in my original plan (CHANGELOG
+entries 19 and 22). Sources: `results/tables/table_length_tertiles.md`, `results/tables/table_length_vs_independence.md`,
+`results/tables/table_action_rate_by_length.md`, Fig 3.
 
 **2. A "1%" threshold set from a few honest runs is much noisier than it looks.** I set the threshold from 20
 randomly chosen honest tasks, measured the false-positive rate on the other honest tasks, and repeated this 2,000

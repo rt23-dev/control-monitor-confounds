@@ -8,8 +8,9 @@ did and only measure its "shape" (number of steps, characters, tool mix) separat
 0.65 [0.57, 0.73]. That point estimate is below the 0.70 bar I set in advance, but the interval reaches 0.73, so the
 evidence is suggestive rather than conclusive. Eleven of twelve monitors do far better, at 0.81–0.99; GPT-4.1 Nano
 (0.63) does not. Long honest runs do get flagged more often (12% vs 37% for GPT-5 Nano at a 1% per-action budget),
-but that is the arithmetic of flagging a run when any action crosses the line. Every monitor's gap is smaller than
-independence predicts, so I found no sign of a length bias in the monitors themselves. Separately, a "1%" threshold set from 20 honest tasks
+but flagging a run when any action crosses the line predicts an even bigger gap under independence. Whether the
+monitors add a length bias of their own is unresolved: two of twelve flag a higher share of *actions* in long runs, one
+of them only marginally. Separately, a "1%" threshold set from 20 honest tasks
 gives a real false-positive rate anywhere from 0.44% to 3.0%, about 2.7× wider than the usual independence
 assumption predicts.
 
@@ -25,9 +26,8 @@ arXiv 2610.41713, "Simple Features Beat Most AI Control Monitors"). As far as I 
 trajectories.
 
 **Second, threshold noise.** A "1% false-positive" threshold is just a percentile of whatever honest runs you happened
-to calibrate on. h-a-forster/auditlaw works out how noisy that is when scores are independent and continuous. Real
-monitor scores are neither: they come in half-point steps from 0 to 10, and actions within the same task are
-correlated.
+to calibrate on. h-a-forster/auditlaw works out how noisy that is when scores are independent, for both continuous and
+discrete scores. Real monitor scores aren't independent: actions within the same task are correlated.
 
 ## What I did
 
@@ -74,7 +74,7 @@ exception:** it adds only 0.07, and its average score is no better than chance (
 longest argument is longer (+0.81), and they use bash less (−0.51). In fact honest runs are the longer ones: median 53
 steps against 45.5, and longer in 7 of 10 environments. I haven't read the trajectories, so I don't claim to know why.
 
-**3. Long honest runs collect more false alarms, but only as many as arithmetic predicts (Fig 3).** Because a run is
+**3. Long honest runs collect more false alarms, and the flagging rule alone would cause that (Fig 3).** Because a run is
 flagged when its worst action crosses the line, every extra step is another chance to trip it. At the 1% per-action
 threshold, GPT-5 Nano flags 12% [5%, 20%] of the shortest third of honest runs and 37% [27%, 47%] of the longest third.
 Ten of twelve monitors show more than a 2× gap, which was my pre-set test for "material".
@@ -83,8 +83,14 @@ A reviewer asked how much of that is plain arithmetic, so I checked (this was no
 action were flagged independently at 1%, a run with *k* actions would be flagged with probability 1 − 0.99^k. For
 each honest run's own *k*, that predicts 21% for the short third and 63% for the long third. Every monitor's
 observed gap is *smaller* than that 42-point prediction. For GPT-5 Nano it is 17 points smaller [5, 29], and the
-interval excludes zero for three other monitors too. Flags bunch up within runs, so there is no sign that monitors
-treat long runs as more suspicious. The length effect belongs to the any-action rule.
+interval excludes zero for three other monitors too. Flags bunch up within runs.
+
+I first concluded from this that the monitors have no length bias. That was a mistake: bunching lowers the per-run
+rate and can hide a real effect. The direct test is the share of *actions* flagged in short and long runs. It rises for
+GPT-5.4 (0.12% to 1.36%, +1.24 points [0.27, 2.44]) and, only just clear of zero, for GPT-5 Nano (0.60% to 1.26%,
++0.66 [0.03, 1.35]). For the other ten the interval includes zero. I read that as some evidence for two monitors and
+no clear answer for the rest: it is twelve comparisons, run after seeing results, and long runs are different tasks
+as well as longer ones.
 
 Within honest runs, shape explains 9–36% of the variation in the worst-action score; within attack runs, essentially
 none. That is out-of-fold R²: I predict each run's score from its shape features with a linear regression trained
