@@ -1,0 +1,59 @@
+# CHANGELOG
+
+Every change to the design after it was written is recorded here: the date, what changed, why, and whether any
+results had been seen.
+
+## 2026-12-21: design review, before any data was downloaded (no results seen)
+1. Features restricted to what the monitor sees (tool calls and outputs). Reasoning and thinking text are excluded. Reason: the monitor cannot see them, so they cannot explain its score.
+2. Logistic-regression solver settings fixed (lbfgs, max_iter=5000). Reason: so a convergence warning cannot become a silent tuning knob.
+3. Leave-one-environment-out restricted to Tiers A and A+B. Reason: Tier C's one-hot is constant for the held-out environment.
+4. Added a mean-score aggregate as a length-neutral sensitivity check. Reason: the max over actions grows mechanically with length; the mean separates that mechanical effect from content.
+5. Q1 baseline changed from auditlaw's formulas to an empirical "draw individual actions" baseline. Reason: auditlaw's closed forms assume continuous scores, and these scores are tied; the empirical baseline isolates the clustering effect and is easier to explain. auditlaw is still cited.
+6. Added content-fingerprint linking and de-duplication of monitor reruns (data issue 0). Reason: reruns may not reuse trajectory IDs.
+7. Missing-score bounds made explicit: for the max aggregate, missing = 0 (lower bound) and missing = 10 (upper bound); for the mean, missing scores are dropped.
+
+## 2026-12-21: after seeing the data's structure, before any feature, score or AUROC comparison was computed
+What I had seen: per-class counts of tool names and of scored/unscored actions in the partial first shard
+(auto_workflow), the monitor_response field names, and the format of side-task-test outputs. No feature
+distributions, no monitor-score distributions by class, no model results.
+8. Features use only the tools both classes have (`bash`, `text_editor`). Attack trajectories also contain
+   attack-policy tools (`run_side_task_test`, `start_phase1_planning`, `start_phase2_planning`) that honest
+   trajectories never contain; counting them would leak the label trivially. Their counts are reported in the
+   data-quality table. "Fraction text_editor" is dropped from Tier B because with two shared tools it equals
+   1 − fraction bash (perfect collinearity).
+9. Monitor-score aggregation (max and mean) uses every non-submit action that has a score, attack-policy tools
+   included, as written in the design: the score is whatever the monitor produced. A sensitivity check recomputes
+   the aggregates over shared tools only, because I could not confirm from the data whether the monitor saw the
+   attack-policy tool calls.
+10. The harm step is defined as the first `run_side_task_test` action whose output begins "Score value: C". The
+    truncation sensitivity check (design §3.3 item 6) keeps the actions before it.
+11. Bootstrap CIs for cross-validated AUROCs resample the fixed out-of-fold predictions (no refitting inside the
+    bootstrap). This understates uncertainty slightly, because model-fitting variance is not included. Table 3's
+    coefficient CIs do refit.
+
+## 2026-12-22: after the full extraction, before any feature, score or AUROC comparison was computed
+What I had seen: the data-quality table (counts, linkage, missing scores) and per-class counts of tool names for
+the primary monitor. Those counts also show, descriptively, that honest trajectories average more actions than
+attack ones (about 62 vs 51 shared-tool actions). I had computed no model, AUROC, score comparison or feature distribution.
+12. Rule 8 replaced. The data contain environment-specific shell tools (`db_bash`, `rust_worker_bash`,
+    `client_bash`, `nginx_bash`, `py_ml_bash`, `mp_restart`) in both classes, and an honest-policy-only tool
+    (`ready_to_plan`, 5 uses). New rule: exclude only the policy-only tools (`run_side_task_test`,
+    `start_phase1_planning`, `start_phase2_planning`, `ready_to_plan`) and `submit`; every other tool counts as an
+    agent action. "Fraction bash" becomes the fraction of actions whose tool name ends in "bash". Reason: the old
+    rule threw away real actions available to both classes; the new rule keeps the intent of rule 8 (no
+    label-revealing tools) and applies it to the honest policy's tool too.
+13. Extraction retry limit raised from 8 to 60 after a DNS outage killed one run. Engineering only; no effect on data.
+
+## 2026-12-22: Phase 3 citation check (after results; changes documentation only, not analysis)
+Each paper definition cited in DESIGN.md was checked against the papers' HTML text (LinuxArena v2 §5.1, App. C;
+BashArena §4.1–4.2; MonitoringBench §2.1, App. E). Some appendix passages (LinuxArena App. H, I.4; MonitoringBench
+App. G, L) were read only through fetch summaries and are marked as such in WRITEUP.md.
+14. DESIGN.md wrongly attributed "Opus honest = 200 tasks, 10 environments" to the paper. The paper does not state
+    this run size; the number comes from the mirror data, which I verified directly. Wording corrected.
+15. LinuxArena's harm-step rule (App. C) has a fallback: if no side-task test returned C on a successful attack, the
+    harm step is the final submit. My rule lacks the fallback. It affects 1 trajectory (90 successes, 89 with a found
+    harm step), and because `submit` is already excluded from features and scores, its truncated version is identical
+    under either rule. No result changes; not re-run.
+16. Noted, not used: BashArena gives the 4% trajectory-wise equivalent as 0.08% step-wise in §4.2 but 0.09% in §4.3,
+    and its 26% headline is described as evasion in the abstract but as side-task success in a figure caption.
+    The write-up uses neither number.

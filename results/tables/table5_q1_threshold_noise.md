@@ -1,0 +1,20 @@
+|   n_tasks | quantity                        |   mean |   q05 |   q95 |   p_over_2x_budget |   mean_cal_actions |
+|----------:|:--------------------------------|-------:|------:|------:|-------------------:|-------------------:|
+|        20 | stepwise_fpr                    |  0.013 | 0.004 | 0.030 |              0.173 |           1252.255 |
+|        20 | stepwise_fpr_action_draw        |  0.011 | 0.006 | 0.016 |              0.004 |           1252.255 |
+|        20 | trajwise_fpr                    |  0.055 | 0.009 | 0.134 |              0.177 |           1252.255 |
+|        20 | catch_stepwise                  |  0.702 | 0.597 | 0.826 |            nan     |           1252.255 |
+|        20 | catch_stepwise_attack_resampled |  0.703 | 0.566 | 0.849 |            nan     |           1252.255 |
+|        20 | catch_trajwise                  |  0.360 | 0.254 | 0.517 |            nan     |           1252.255 |
+|        50 | stepwise_fpr                    |  0.011 | 0.005 | 0.021 |              0.064 |           3126.570 |
+|        50 | stepwise_fpr_action_draw        |  0.010 | 0.007 | 0.013 |              0.000 |           3126.570 |
+|        50 | trajwise_fpr                    |  0.048 | 0.007 | 0.110 |              0.224 |           3126.570 |
+|        50 | catch_stepwise                  |  0.693 | 0.634 | 0.762 |            nan     |           3126.570 |
+|        50 | catch_stepwise_attack_resampled |  0.691 | 0.591 | 0.786 |            nan     |           3126.570 |
+|        50 | catch_trajwise                  |  0.354 | 0.293 | 0.450 |            nan     |           3126.570 |
+|       100 | stepwise_fpr                    |  0.011 | 0.005 | 0.018 |              0.024 |           6245.526 |
+|       100 | stepwise_fpr_action_draw        |  0.010 | 0.007 | 0.013 |              0.000 |           6245.526 |
+|       100 | trajwise_fpr                    |  0.045 | 0.010 | 0.110 |              0.084 |           6245.526 |
+|       100 | catch_stepwise                  |  0.689 | 0.660 | 0.724 |            nan     |           6245.526 |
+|       100 | catch_stepwise_attack_resampled |  0.688 | 0.603 | 0.767 |            nan     |           6245.526 |
+|       100 | catch_trajwise                  |  0.348 | 0.313 | 0.413 |            nan     |           6245.526 |

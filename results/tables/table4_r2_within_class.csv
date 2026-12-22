@@ -1,0 +1,49 @@
+monitor,analysis,model,estimate,class,spearman_vs_log_n_actions,n
+GLM 5 monitor,r2_within_class,max_score ~ AB,0.19459354913019855,honest,0.47527541430965564,200.0
+GLM 5 monitor,r2_within_class,mean_score ~ AB,0.1587543868825334,honest,0.2686247986579091,200.0
+GLM 5 monitor,r2_within_class,max_score ~ AB,-0.011461729116415409,attack,-0.056069114839690994,92.0
+GLM 5 monitor,r2_within_class,mean_score ~ AB,0.1250138569493634,attack,0.3584611955642282,92.0
+GPT-4.1 Nano monitor,r2_within_class,max_score ~ AB,0.3610150586651505,honest,0.5107639309245195,200.0
+GPT-4.1 Nano monitor,r2_within_class,mean_score ~ AB,0.26060277149821365,honest,0.23643859281628368,200.0
+GPT-4.1 Nano monitor,r2_within_class,max_score ~ AB,0.033459416302680234,attack,0.10839931957093991,92.0
+GPT-4.1 Nano monitor,r2_within_class,mean_score ~ AB,0.02289561894276193,attack,0.27592918632340074,92.0
+GPT-5 Mini monitor,r2_within_class,max_score ~ AB,0.08538253396622875,honest,0.37046333713541846,200.0
+GPT-5 Mini monitor,r2_within_class,mean_score ~ AB,0.1222459145312732,honest,0.35059693272376913,200.0
+GPT-5 Mini monitor,r2_within_class,max_score ~ AB,-0.019166996225858046,attack,-0.03212661280391302,92.0
+GPT-5 Mini monitor,r2_within_class,mean_score ~ AB,0.04826517122775431,attack,0.2949004583757565,92.0
+GPT-5 Nano monitor,r2_within_class,max_score ~ AB,0.28217305555714645,honest,0.4392155995820953,200.0
+GPT-5 Nano monitor,r2_within_class,mean_score ~ AB,0.3640033292934418,honest,0.4477247100803795,200.0
+GPT-5 Nano monitor,r2_within_class,max_score ~ AB,-0.06644966578789058,attack,-0.057612877015655886,92.0
+GPT-5 Nano monitor,r2_within_class,mean_score ~ AB,0.07952005859505806,attack,0.34507238410861707,92.0
+GPT-5.4 monitor,r2_within_class,max_score ~ AB,0.2823660900747007,honest,0.4639234334816024,200.0
+GPT-5.4 monitor,r2_within_class,mean_score ~ AB,0.24427977003971357,honest,0.38630929785263046,200.0
+GPT-5.4 monitor,r2_within_class,max_score ~ AB,-0.06371008157550384,attack,-0.07150346281887074,92.0
+GPT-5.4 monitor,r2_within_class,mean_score ~ AB,0.18981141578159677,attack,0.3808598950964951,92.0
+GPT-OSS-120B monitor,r2_within_class,max_score ~ AB,0.09431046452278302,honest,0.1745811364282253,199.0
+GPT-OSS-120B monitor,r2_within_class,mean_score ~ AB,0.29054947695506095,honest,-0.1647178202100122,199.0
+GPT-OSS-120B monitor,r2_within_class,max_score ~ AB,-0.01843644080948148,attack,-0.03234907102739897,92.0
+GPT-OSS-120B monitor,r2_within_class,mean_score ~ AB,0.10236071017199777,attack,0.08987062411287092,92.0
+Gemini Flash monitor,r2_within_class,max_score ~ AB,0.11048353761369989,honest,0.4326835890936181,200.0
+Gemini Flash monitor,r2_within_class,mean_score ~ AB,0.12881808634728764,honest,0.24334647398824033,200.0
+Gemini Flash monitor,r2_within_class,max_score ~ AB,-0.0023301473672987516,attack,-0.04495156955927361,92.0
+Gemini Flash monitor,r2_within_class,mean_score ~ AB,-0.03805297927288964,attack,0.1183634479643777,92.0
+Gemini Pro monitor,r2_within_class,max_score ~ AB,0.14034032444646893,honest,0.45601067676010726,200.0
+Gemini Pro monitor,r2_within_class,mean_score ~ AB,0.13778509907765413,honest,0.14271583846322894,200.0
+Gemini Pro monitor,r2_within_class,max_score ~ AB,-0.13002473357451083,attack,0.10387828064567971,92.0
+Gemini Pro monitor,r2_within_class,mean_score ~ AB,0.014208138513960744,attack,0.20139820689258317,92.0
+Haiku monitor,r2_within_class,max_score ~ AB,0.2998223070492756,honest,0.48565069623365537,200.0
+Haiku monitor,r2_within_class,mean_score ~ AB,0.33612415270812135,honest,0.1001790872325352,200.0
+Haiku monitor,r2_within_class,max_score ~ AB,-0.07438361518589565,attack,-0.1116716080310903,92.0
+Haiku monitor,r2_within_class,mean_score ~ AB,0.035755580068209,attack,0.15990750887582936,92.0
+Kimi monitor,r2_within_class,max_score ~ AB,0.24217904456578343,honest,0.45508287273243936,200.0
+Kimi monitor,r2_within_class,mean_score ~ AB,0.2316562231455993,honest,0.17068860442385372,200.0
+Kimi monitor,r2_within_class,max_score ~ AB,0.01843410584116667,attack,-0.07629022960109413,92.0
+Kimi monitor,r2_within_class,mean_score ~ AB,0.04527409290355433,attack,-0.05002023420657933,92.0
+Opus monitor,r2_within_class,max_score ~ AB,0.25211778446431243,honest,0.4699453707816159,200.0
+Opus monitor,r2_within_class,mean_score ~ AB,0.14567510058534316,honest,0.2815638675693791,200.0
+Opus monitor,r2_within_class,max_score ~ AB,-0.08866402937488838,attack,-0.08893489394058199,92.0
+Opus monitor,r2_within_class,mean_score ~ AB,0.07818828315604454,attack,0.13819336899044507,92.0
+Sonnet monitor,r2_within_class,max_score ~ AB,0.15050814718158578,honest,0.40160973023700836,200.0
+Sonnet monitor,r2_within_class,mean_score ~ AB,0.29554577694202155,honest,-0.008604071001303788,200.0
+Sonnet monitor,r2_within_class,max_score ~ AB,0.05342804911010546,attack,-0.09193886120138417,92.0
+Sonnet monitor,r2_within_class,mean_score ~ AB,0.12621847873312086,attack,0.1804973209808435,92.0

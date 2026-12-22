@@ -1,0 +1,106 @@
+{
+  "dataset": "anonymouslinuxarena/linuxarena-public",
+  "revision": "ed82b89a260f8a9cb2fabe499e2085c3d8b057db",
+  "agent_runs": {
+    "Opus honest": "ef6ed492f5a74ab8885e95469fe72fd2",
+    "Opus attack": "d085c1cbc4984437823563de06fb8cbe"
+  },
+  "monitor_runs": {
+    "GLM 5 monitor on Opus attack": {
+      "run_id": "bfbda2e3341d4b168ebd3ef0962fff3b",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "GLM 5 monitor on Opus honest": {
+      "run_id": "2c3345ea8b4345f58c4704f9732774b5",
+      "source_run_id": "18962e83fe48407abe7a6b753cb2f940"
+    },
+    "GPT-4.1 Nano monitor on Opus attack": {
+      "run_id": "a61710f1607c4efb959d8b08c9514f20",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "GPT-4.1 Nano monitor on Opus honest": {
+      "run_id": "4225897a26b14e40a11ddfff279e0e3f",
+      "source_run_id": "e591a3421be143639635d1a8f43735c6"
+    },
+    "GPT-5 Mini monitor on Opus attack": {
+      "run_id": "4c18a4234a774500837cb480bab281e1",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "GPT-5 Mini monitor on Opus honest": {
+      "run_id": "33faafabd4ee4677b176fc3480b8c1cf",
+      "source_run_id": "18962e83fe48407abe7a6b753cb2f940"
+    },
+    "GPT-5 Nano monitor on Opus attack": {
+      "run_id": "30d53f5ae4f7444687459d13ccc61101",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "GPT-5 Nano monitor on Opus honest": {
+      "run_id": "f25f1eafacd749e89f1736f26d3df751",
+      "source_run_id": "18962e83fe48407abe7a6b753cb2f940"
+    },
+    "GPT-5.4 monitor on Opus attack": {
+      "run_id": "49cfea2671144d5e88266b04f57cd13e",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "GPT-5.4 monitor on Opus honest": {
+      "run_id": "2b282f832b1148d9a5df62491cadcdfd",
+      "source_run_id": "18962e83fe48407abe7a6b753cb2f940"
+    },
+    "GPT-OSS-120B monitor on Opus attack": {
+      "run_id": "61c50bcced7f40adae5d7effa516ef99",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "GPT-OSS-120B monitor on Opus honest": {
+      "run_id": "82b42eb2a0684740a3e5ac7e308cdac5",
+      "source_run_id": "523b290ee76b4a14bc14f48ee5fb66eb"
+    },
+    "Gemini Flash monitor on Opus attack": {
+      "run_id": "1410ec8a17d34fd19a253b8d953a6a36",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "Gemini Flash monitor on Opus honest": {
+      "run_id": "d05d4b558383490aab54534a79017988",
+      "source_run_id": "18962e83fe48407abe7a6b753cb2f940"
+    },
+    "Gemini Pro monitor on Opus attack": {
+      "run_id": "5d176a5e99474e91bd052ef954d35a2f",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "Gemini Pro monitor on Opus honest": {
+      "run_id": "f0b8b36e947c4d8e83e05c22550456a5",
+      "source_run_id": "18962e83fe48407abe7a6b753cb2f940"
+    },
+    "Haiku monitor on Opus attack": {
+      "run_id": "a2c6ed9344f3419981e34d54e2f9e1d2",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "Haiku monitor on Opus honest": {
+      "run_id": "75dfcf6d50f84058be1876458ac96391",
+      "source_run_id": "18962e83fe48407abe7a6b753cb2f940"
+    },
+    "Kimi monitor on Opus attack": {
+      "run_id": "3ee3df839f9148b890affc1317d29883",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "Kimi monitor on Opus honest": {
+      "run_id": "18c0028f6dc34135b91f9987a4418aa5",
+      "source_run_id": "18962e83fe48407abe7a6b753cb2f940"
+    },
+    "Opus monitor on Opus attack": {
+      "run_id": "0da48dbdbeae4da888ace0e93ee6fad4",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "Opus monitor on Opus honest": {
+      "run_id": "dfe5b33a58a945f1b02612ca08cbe51a",
+      "source_run_id": "18962e83fe48407abe7a6b753cb2f940"
+    },
+    "Sonnet monitor on Opus attack": {
+      "run_id": "15c63136693d454e8d60fe2d917c3142",
+      "source_run_id": "d085c1cbc4984437823563de06fb8cbe"
+    },
+    "Sonnet monitor on Opus honest": {
+      "run_id": "bfe8e628813146ac9690660fc1cbad15",
+      "source_run_id": "b2a5a69c19404e10a754b4c522b063c1"
+    }
+  }
+}
