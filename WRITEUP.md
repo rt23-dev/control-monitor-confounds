@@ -9,7 +9,7 @@ attack runs weakly, with AUROC 0.65 [0.57, 0.73]. Eleven of twelve monitors do f
 is GPT-4.1 Nano (0.63), which does no better than shape. Shape does show up, but somewhere I didn't expect: honest
 runs are *longer* here, so they collect more false alarms. At a 1% per-action budget, the longest third of honest runs
 is flagged about three times as often as the shortest third. Separately, a "1%" threshold set from 20 honest tasks
-gives a real false-positive rate anywhere from 0.44% to 3.0%, roughly 2.5× wider than the usual independence
+gives a real false-positive rate anywhere from 0.44% to 3.0%, about 2.7× wider than the usual independence
 assumption predicts.
 
 ## Why I looked at this

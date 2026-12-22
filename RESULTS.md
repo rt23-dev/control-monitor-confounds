@@ -71,7 +71,7 @@ of max score with log action count within honest runs is 0.18 to 0.51. So shape 
 | 50 | 0.52% – 2.09% | 0.71% – 1.34% | 6.4% / 0% |
 | 100 | 0.52% – 1.80% | 0.72% – 1.28% | 2.4% / 0% |
 
-Treating actions as independent understates threshold noise by roughly 2–2.5× in interval width. The mean realized
+Treating actions as independent understates threshold noise: the 5–95% interval is 2.7× wider with task draws at n = 20, 2.5× at n = 50 and 2.3× at n = 100. The mean realized
 FPR is close to budget (1.35% at n = 20, 1.06% at n = 100), so the main problem is spread, not bias, under this
 tie-break rule. The 4% *trajectory-wise* threshold is much noisier: 0.9%–13.4% at n = 20, still 1.0%–11.0% at n = 100.
 Catch rate at the 1% step-wise threshold, attack set also resampled: n = 20 gives 0.57–0.85, n = 100 gives 0.60–0.77.

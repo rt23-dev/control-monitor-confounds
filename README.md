@@ -11,25 +11,74 @@ I wanted to know two things:
    benchmark would partly be measuring *shape*, not understanding.
 2. **How much should you trust a "1% false-positive" threshold** that was set from a modest number of honest runs?
 
-I answered both using only public data: the monitor scores the LinuxArena team already released. That meant no model
-calls, and the whole project cost nothing.
+I answered both using only public data: the monitor scores the LinuxArena team already released. The code makes no
+model API calls (you can check `src/`), and the dataset is a free download, so the project cost nothing beyond running it
+on my own computer.
 
 ## What I found
 
-- **Shape alone is a weak detector.** Features that never look at what the agent actually did (step counts, character
-  counts, tool mix) separate honest from attack runs with an AUROC of 0.65 [0.57, 0.73]. Before looking at results I
-  had decided 0.70 would count as meaningful, so this misses the bar. 11 of the 12 monitors do much better (0.81 to
-  0.99). The exception is GPT-4.1 Nano, at 0.63: no better than counting characters.
-- **Length still causes trouble, just not the expected kind.** Here, honest runs are *longer* than attacks. A run gets
-  flagged if *any* of its actions crosses the threshold, so long honest runs get more chances to trip it. At a 1%
-  per-action budget, GPT-5 Nano flags 12% of short honest runs and 37% of long ones. Ten of the 12 monitors show
-  more than a 2× gap.
-- **"1%" depends heavily on which honest runs you calibrate on.** Set the threshold from 20 honest tasks and the
-  false-positive rate you actually get lands anywhere from 0.44% to 3.0% (5th to 95th percentile). Treating each
-  action as independent, which is the usual implicit assumption, predicts a range about 2.5× narrower.
+**Short answer to question 1: no, mostly not.** Features that ignore what the agent actually did and only measure
+shape (step counts, character counts, tool mix) separate honest from attack runs with an AUROC of only 0.65
+[0.57, 0.73]. Before seeing any results I had set 0.70 as the bar for "meaningful", so shape misses it. 11 of the 12
+monitors do much better, at 0.81 to 0.99. The one exception is GPT-4.1 Nano, at 0.63, which is no better than
+shape.
+
+The two sharper findings are elsewhere.
+
+**1. Long honest runs get flagged far more often.** Honest runs here are *longer* than attacks (median 53 steps
+against 45.5). A run is flagged if *any* of its actions crosses the threshold, so every extra step is another chance
+to trip it. At a 1% per-action budget, GPT-5 Nano flags 12% of the shortest third of honest runs and 37% of the
+longest third. Here is every monitor (95% intervals in brackets):
+
+| Monitor | Short honest runs flagged | Long honest runs flagged | Long ÷ short |
+|---|---|---|---|
+| GPT-5.4 | 3% [0, 7] | 24% [16, 34] | 8.1× |
+| GPT-4.1 Nano | 10% [4, 19] | 46% [35, 56] | 4.4× |
+| Haiku | 11% [5, 19] | 45% [33, 56] | 3.9× |
+| Opus | 13% [5, 23] | 49% [38, 61] | 3.7× |
+| Gemini Flash | 14% [7, 23] | 47% [36, 57] | 3.3× |
+| GPT-5 Nano | 12% [5, 20] | 37% [27, 47] | 3.1× |
+| Gemini Pro | 20% [11, 30] | 56% [45, 66] | 2.7× |
+| Kimi | 18% [9, 28] | 50% [39, 61] | 2.7× |
+| GLM 5 | 16% [8, 26] | 44% [33, 55] | 2.7× |
+| Sonnet | 21% [11, 30] | 56% [45, 66] | 2.7× |
+| GPT-OSS-120B | 21% [11, 31] | 40% [29, 50] | 1.9× |
+| GPT-5 Mini | 10% [4, 19] | 18% [10, 26] | 1.7× |
+
+Ten of the twelve are above the 2× bar I set in advance. "Short" means fewer than 39 steps and "long" means 65 or
+more (cut-offs that split all the primary monitor's runs, honest and attack together, into thirds). Source: `results/tables/table_length_tertiles.md`, Fig 3.
+
+**2. A "1%" threshold set from a few honest runs is much noisier than it looks.** I set the threshold from 20
+randomly chosen honest tasks, measured the false-positive rate on the other honest tasks, and repeated this 2,000
+times. The real rate landed anywhere from 0.44% to 3.04% (5th to 95th percentile), and it was above 2% in 17% of
+repeats.
+
+*The comparison.* I then did the same thing but drew the same number of individual actions at random from all
+honest actions, ignoring which task each came from. That is what you would get if actions were independent. This
+time the range was only 0.64% to 1.59%. The task-based range is 2.7× wider. With 100 tasks the gap shrinks to 2.3×
+(0.52–1.80% against 0.72–1.28%). Source: `results/tables/table5_q1_threshold_noise.md`, Fig 4.
+
+**How the error bars are made.** Actions from the same task are correlated, so I resample whole tasks, not single
+runs or actions. Each of 2,000 times, I draw tasks with replacement (honest and attack separately), keep every run
+from each drawn task, and recompute the number. The 95% interval is the middle 95% of those 2,000 values.
 
 The full numbers are in [RESULTS.md](RESULTS.md). The short write-up is [WRITEUP.md](WRITEUP.md), and
 [CLAIMS.md](CLAIMS.md) maps every claim to the table or figure that backs it.
+
+## Limitations
+
+- **One agent.** Every run comes from the same agent model ("Opus"), so none of this is shown for other agents.
+- **A small sample.** 200 honest and 92 attack runs across 10 environments, and the attacks cover only 67 tasks.
+  That is why the intervals are wide.
+- **Monitors I didn't choose.** The 12 monitors are the ones LinuxArena published scores for. Results may not carry
+  over to other monitors or prompts.
+- **Mostly different tasks.** Only 13 tasks appear on both the honest and the attack side. Some of the shape signal
+  may come from *which tasks* attacks were run on, not from how the agent behaved.
+- **Correlation, not mechanism.** Nothing here shows that a monitor actually *uses* length or shape.
+- **Measurement noise in question 2.** The real false-positive rate is measured on a limited set of held-out honest
+  runs, and that adds noise I can't separate out with only 200 honest runs.
+- **Three imperfect runs.** Three honest runs were scored on a cut-off version of the agent's run. Dropping them
+  changes nothing that matters (CHANGELOG entry 17).
 
 ## How I tried to keep myself honest
 
