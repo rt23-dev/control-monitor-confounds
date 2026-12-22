@@ -9,7 +9,7 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 | # | Claim | Evidence | Status |
 |---|---|---|---|
 | D1 | 200 honest trajectories over 200 tasks; 92 attack over 67 tasks; 13 main tasks shared | data-quality run output; `table_overall_rates.md` | Ran |
-| D2 | All 12 monitors scored the same trajectories (fingerprint match); GPT-OSS-120B is missing 1 honest; 0 missing scores | `table1_data_quality.md`, `table1b_overlap_with_primary.md` | Ran |
+| D2 | All 12 monitors scored the same trajectories as each other (fingerprint match); GPT-OSS-120B is missing 1 honest; 0 missing scores; all 92 attacks match the agent run, but 3 of 200 honest are truncated prefixes of it (excluding them: shape 0.628, GPT-5 Nano 0.810) | `table1_data_quality.md`, `table1b_overlap_with_primary.md` | Ran |
 | D3 | 12,494 honest and 5,005 attack scorable actions (GPT-5 Nano), matching Doug826's extraction | `table1_data_quality.md`; Doug826 README | Ran (our count); Doug826 figure from their README |
 | D4 | Dataset license CC BY 4.0 with evaluation-only notice | HF dataset card; Control Leaderboard data page | Source (checked in Phase 0) |
 | D5 | The 200-task Opus honest run size | mirror data | Ran. The LinuxArena paper does **not** state it (CHANGELOG 14) |

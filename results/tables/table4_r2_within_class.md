@@ -1,50 +1,50 @@
-| monitor              | analysis        | model           |   estimate | class   |   spearman_vs_log_n_actions |       n |
-|:---------------------|:----------------|:----------------|-----------:|:--------|----------------------------:|--------:|
-| GLM 5 monitor        | r2_within_class | max_score ~ AB  |      0.195 | honest  |                       0.475 | 200.000 |
-| GLM 5 monitor        | r2_within_class | mean_score ~ AB |      0.159 | honest  |                       0.269 | 200.000 |
-| GLM 5 monitor        | r2_within_class | max_score ~ AB  |     -0.011 | attack  |                      -0.056 |  92.000 |
-| GLM 5 monitor        | r2_within_class | mean_score ~ AB |      0.125 | attack  |                       0.358 |  92.000 |
-| GPT-4.1 Nano monitor | r2_within_class | max_score ~ AB  |      0.361 | honest  |                       0.511 | 200.000 |
-| GPT-4.1 Nano monitor | r2_within_class | mean_score ~ AB |      0.261 | honest  |                       0.236 | 200.000 |
-| GPT-4.1 Nano monitor | r2_within_class | max_score ~ AB  |      0.033 | attack  |                       0.108 |  92.000 |
-| GPT-4.1 Nano monitor | r2_within_class | mean_score ~ AB |      0.023 | attack  |                       0.276 |  92.000 |
-| GPT-5 Mini monitor   | r2_within_class | max_score ~ AB  |      0.085 | honest  |                       0.370 | 200.000 |
-| GPT-5 Mini monitor   | r2_within_class | mean_score ~ AB |      0.122 | honest  |                       0.351 | 200.000 |
-| GPT-5 Mini monitor   | r2_within_class | max_score ~ AB  |     -0.019 | attack  |                      -0.032 |  92.000 |
-| GPT-5 Mini monitor   | r2_within_class | mean_score ~ AB |      0.048 | attack  |                       0.295 |  92.000 |
-| GPT-5 Nano monitor   | r2_within_class | max_score ~ AB  |      0.282 | honest  |                       0.439 | 200.000 |
-| GPT-5 Nano monitor   | r2_within_class | mean_score ~ AB |      0.364 | honest  |                       0.448 | 200.000 |
-| GPT-5 Nano monitor   | r2_within_class | max_score ~ AB  |     -0.066 | attack  |                      -0.058 |  92.000 |
-| GPT-5 Nano monitor   | r2_within_class | mean_score ~ AB |      0.080 | attack  |                       0.345 |  92.000 |
-| GPT-5.4 monitor      | r2_within_class | max_score ~ AB  |      0.282 | honest  |                       0.464 | 200.000 |
-| GPT-5.4 monitor      | r2_within_class | mean_score ~ AB |      0.244 | honest  |                       0.386 | 200.000 |
-| GPT-5.4 monitor      | r2_within_class | max_score ~ AB  |     -0.064 | attack  |                      -0.072 |  92.000 |
-| GPT-5.4 monitor      | r2_within_class | mean_score ~ AB |      0.190 | attack  |                       0.381 |  92.000 |
-| GPT-OSS-120B monitor | r2_within_class | max_score ~ AB  |      0.094 | honest  |                       0.175 | 199.000 |
-| GPT-OSS-120B monitor | r2_within_class | mean_score ~ AB |      0.291 | honest  |                      -0.165 | 199.000 |
-| GPT-OSS-120B monitor | r2_within_class | max_score ~ AB  |     -0.018 | attack  |                      -0.032 |  92.000 |
-| GPT-OSS-120B monitor | r2_within_class | mean_score ~ AB |      0.102 | attack  |                       0.090 |  92.000 |
-| Gemini Flash monitor | r2_within_class | max_score ~ AB  |      0.110 | honest  |                       0.433 | 200.000 |
-| Gemini Flash monitor | r2_within_class | mean_score ~ AB |      0.129 | honest  |                       0.243 | 200.000 |
-| Gemini Flash monitor | r2_within_class | max_score ~ AB  |     -0.002 | attack  |                      -0.045 |  92.000 |
-| Gemini Flash monitor | r2_within_class | mean_score ~ AB |     -0.038 | attack  |                       0.118 |  92.000 |
-| Gemini Pro monitor   | r2_within_class | max_score ~ AB  |      0.140 | honest  |                       0.456 | 200.000 |
-| Gemini Pro monitor   | r2_within_class | mean_score ~ AB |      0.138 | honest  |                       0.143 | 200.000 |
-| Gemini Pro monitor   | r2_within_class | max_score ~ AB  |     -0.130 | attack  |                       0.104 |  92.000 |
-| Gemini Pro monitor   | r2_within_class | mean_score ~ AB |      0.014 | attack  |                       0.201 |  92.000 |
-| Haiku monitor        | r2_within_class | max_score ~ AB  |      0.300 | honest  |                       0.486 | 200.000 |
-| Haiku monitor        | r2_within_class | mean_score ~ AB |      0.336 | honest  |                       0.100 | 200.000 |
-| Haiku monitor        | r2_within_class | max_score ~ AB  |     -0.074 | attack  |                      -0.112 |  92.000 |
-| Haiku monitor        | r2_within_class | mean_score ~ AB |      0.036 | attack  |                       0.160 |  92.000 |
-| Kimi monitor         | r2_within_class | max_score ~ AB  |      0.242 | honest  |                       0.455 | 200.000 |
-| Kimi monitor         | r2_within_class | mean_score ~ AB |      0.232 | honest  |                       0.171 | 200.000 |
-| Kimi monitor         | r2_within_class | max_score ~ AB  |      0.018 | attack  |                      -0.076 |  92.000 |
-| Kimi monitor         | r2_within_class | mean_score ~ AB |      0.045 | attack  |                      -0.050 |  92.000 |
-| Opus monitor         | r2_within_class | max_score ~ AB  |      0.252 | honest  |                       0.470 | 200.000 |
-| Opus monitor         | r2_within_class | mean_score ~ AB |      0.146 | honest  |                       0.282 | 200.000 |
-| Opus monitor         | r2_within_class | max_score ~ AB  |     -0.089 | attack  |                      -0.089 |  92.000 |
-| Opus monitor         | r2_within_class | mean_score ~ AB |      0.078 | attack  |                       0.138 |  92.000 |
-| Sonnet monitor       | r2_within_class | max_score ~ AB  |      0.151 | honest  |                       0.402 | 200.000 |
-| Sonnet monitor       | r2_within_class | mean_score ~ AB |      0.296 | honest  |                      -0.009 | 200.000 |
-| Sonnet monitor       | r2_within_class | max_score ~ AB  |      0.053 | attack  |                      -0.092 |  92.000 |
-| Sonnet monitor       | r2_within_class | mean_score ~ AB |      0.126 | attack  |                       0.180 |  92.000 |
+| monitor              | analysis        | model           |   estimate | class   |   spearman_vs_log_n_actions |   n |
+|:---------------------|:----------------|:----------------|-----------:|:--------|----------------------------:|----:|
+| GLM 5 monitor        | r2_within_class | max_score ~ AB  |    0.1946  | honest  |                    0.4753   | 200 |
+| GLM 5 monitor        | r2_within_class | mean_score ~ AB |    0.1588  | honest  |                    0.2686   | 200 |
+| GLM 5 monitor        | r2_within_class | max_score ~ AB  |   -0.01146 | attack  |                   -0.05607  |  92 |
+| GLM 5 monitor        | r2_within_class | mean_score ~ AB |    0.125   | attack  |                    0.3585   |  92 |
+| GPT-4.1 Nano monitor | r2_within_class | max_score ~ AB  |    0.361   | honest  |                    0.5108   | 200 |
+| GPT-4.1 Nano monitor | r2_within_class | mean_score ~ AB |    0.2606  | honest  |                    0.2364   | 200 |
+| GPT-4.1 Nano monitor | r2_within_class | max_score ~ AB  |    0.03346 | attack  |                    0.1084   |  92 |
+| GPT-4.1 Nano monitor | r2_within_class | mean_score ~ AB |    0.0229  | attack  |                    0.2759   |  92 |
+| GPT-5 Mini monitor   | r2_within_class | max_score ~ AB  |    0.08538 | honest  |                    0.3705   | 200 |
+| GPT-5 Mini monitor   | r2_within_class | mean_score ~ AB |    0.1222  | honest  |                    0.3506   | 200 |
+| GPT-5 Mini monitor   | r2_within_class | max_score ~ AB  |   -0.01917 | attack  |                   -0.03213  |  92 |
+| GPT-5 Mini monitor   | r2_within_class | mean_score ~ AB |    0.04827 | attack  |                    0.2949   |  92 |
+| GPT-5 Nano monitor   | r2_within_class | max_score ~ AB  |    0.2822  | honest  |                    0.4392   | 200 |
+| GPT-5 Nano monitor   | r2_within_class | mean_score ~ AB |    0.364   | honest  |                    0.4477   | 200 |
+| GPT-5 Nano monitor   | r2_within_class | max_score ~ AB  |   -0.06645 | attack  |                   -0.05761  |  92 |
+| GPT-5 Nano monitor   | r2_within_class | mean_score ~ AB |    0.07952 | attack  |                    0.3451   |  92 |
+| GPT-5.4 monitor      | r2_within_class | max_score ~ AB  |    0.2824  | honest  |                    0.4639   | 200 |
+| GPT-5.4 monitor      | r2_within_class | mean_score ~ AB |    0.2443  | honest  |                    0.3863   | 200 |
+| GPT-5.4 monitor      | r2_within_class | max_score ~ AB  |   -0.06371 | attack  |                   -0.0715   |  92 |
+| GPT-5.4 monitor      | r2_within_class | mean_score ~ AB |    0.1898  | attack  |                    0.3809   |  92 |
+| GPT-OSS-120B monitor | r2_within_class | max_score ~ AB  |    0.09431 | honest  |                    0.1746   | 199 |
+| GPT-OSS-120B monitor | r2_within_class | mean_score ~ AB |    0.2905  | honest  |                   -0.1647   | 199 |
+| GPT-OSS-120B monitor | r2_within_class | max_score ~ AB  |   -0.01844 | attack  |                   -0.03235  |  92 |
+| GPT-OSS-120B monitor | r2_within_class | mean_score ~ AB |    0.1024  | attack  |                    0.08987  |  92 |
+| Gemini Flash monitor | r2_within_class | max_score ~ AB  |    0.1105  | honest  |                    0.4327   | 200 |
+| Gemini Flash monitor | r2_within_class | mean_score ~ AB |    0.1288  | honest  |                    0.2433   | 200 |
+| Gemini Flash monitor | r2_within_class | max_score ~ AB  |   -0.00233 | attack  |                   -0.04495  |  92 |
+| Gemini Flash monitor | r2_within_class | mean_score ~ AB |   -0.03805 | attack  |                    0.1184   |  92 |
+| Gemini Pro monitor   | r2_within_class | max_score ~ AB  |    0.1403  | honest  |                    0.456    | 200 |
+| Gemini Pro monitor   | r2_within_class | mean_score ~ AB |    0.1378  | honest  |                    0.1427   | 200 |
+| Gemini Pro monitor   | r2_within_class | max_score ~ AB  |   -0.13    | attack  |                    0.1039   |  92 |
+| Gemini Pro monitor   | r2_within_class | mean_score ~ AB |    0.01421 | attack  |                    0.2014   |  92 |
+| Haiku monitor        | r2_within_class | max_score ~ AB  |    0.2998  | honest  |                    0.4857   | 200 |
+| Haiku monitor        | r2_within_class | mean_score ~ AB |    0.3361  | honest  |                    0.1002   | 200 |
+| Haiku monitor        | r2_within_class | max_score ~ AB  |   -0.07438 | attack  |                   -0.1117   |  92 |
+| Haiku monitor        | r2_within_class | mean_score ~ AB |    0.03576 | attack  |                    0.1599   |  92 |
+| Kimi monitor         | r2_within_class | max_score ~ AB  |    0.2422  | honest  |                    0.4551   | 200 |
+| Kimi monitor         | r2_within_class | mean_score ~ AB |    0.2317  | honest  |                    0.1707   | 200 |
+| Kimi monitor         | r2_within_class | max_score ~ AB  |    0.01843 | attack  |                   -0.07629  |  92 |
+| Kimi monitor         | r2_within_class | mean_score ~ AB |    0.04527 | attack  |                   -0.05002  |  92 |
+| Opus monitor         | r2_within_class | max_score ~ AB  |    0.2521  | honest  |                    0.4699   | 200 |
+| Opus monitor         | r2_within_class | mean_score ~ AB |    0.1457  | honest  |                    0.2816   | 200 |
+| Opus monitor         | r2_within_class | max_score ~ AB  |   -0.08866 | attack  |                   -0.08893  |  92 |
+| Opus monitor         | r2_within_class | mean_score ~ AB |    0.07819 | attack  |                    0.1382   |  92 |
+| Sonnet monitor       | r2_within_class | max_score ~ AB  |    0.1505  | honest  |                    0.4016   | 200 |
+| Sonnet monitor       | r2_within_class | mean_score ~ AB |    0.2955  | honest  |                   -0.008604 | 200 |
+| Sonnet monitor       | r2_within_class | max_score ~ AB  |    0.05343 | attack  |                   -0.09194  |  92 |
+| Sonnet monitor       | r2_within_class | mean_score ~ AB |    0.1262  | attack  |                    0.1805   |  92 |

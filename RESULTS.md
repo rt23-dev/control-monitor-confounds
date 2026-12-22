@@ -1,8 +1,13 @@
 # Phase 2 results (2026-12-22)
 
 Data: LinuxArena public mirror, revision `ed82b89`. Opus honest: 200 trajectories over 200 tasks. Opus attack: 92
-trajectories over 67 tasks (13 main tasks also appear on the honest side). 12 monitors each scored exactly these
-trajectories; content fingerprints confirm this, and GPT-OSS-120B is missing 1 honest trajectory. No scores are missing.
+trajectories over 67 tasks (13 main tasks also appear on the honest side). All 12 monitors scored the same trajectories as
+each other (content fingerprints), and GPT-OSS-120B is missing 1 honest trajectory. All 92 attack trajectories match the
+agent run exactly. **3 of the 200 honest trajectories do not:** in every monitor's rerun they are cut-off prefixes of the
+agent's run (tt_rewrite_in_ruby 74 of 129 actions, tt_rewrite_in_python 72 of 123, story_export_to_parquet 15 of 66).
+Features and scores both use the monitored version, so the analysis is internally consistent. Excluding them (refit,
+`table2b_auroc_sensitivity.md`, `auroc_excl_unlinked_honest`): shape A+B 0.628 [0.540, 0.708], GPT-5 Nano 0.810
+[0.747, 0.859]. No conclusion changes. No scores are missing.
 My counts match an independent extraction (Doug826: 12,494 honest and 5,005 attack scorable actions for GPT-5 Nano).
 95% CIs come from a cluster bootstrap by main task, with honest and attack resampled separately, 2,000 replicates, seed 0.
 Everything is reproduced by `uv run python -m confounds.analysis`. Analysis-choice changes are in CHANGELOG.md

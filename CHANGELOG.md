@@ -57,3 +57,11 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
 16. Noted, not used: BashArena gives the 4% trajectory-wise equivalent as 0.08% step-wise in §4.2 but 0.09% in §4.3,
     and its 26% headline is described as evasion in the abstract but as side-task success in a figure caption.
     The write-up uses neither number.
+
+## 2026-12-22: post-publication review fixes (after results)
+17. Correction: earlier docs said fingerprints confirm every monitor rerun matches the agent's trajectories. The
+    data-quality table always showed 197/200 honest linked: in every rerun, 3 honest trajectories are cut-off prefixes
+    of the agent's run. Primary analysis unchanged (features and scores both come from the monitored version); added
+    a sensitivity row `auroc_excl_unlinked_honest` (shape A+B refit 0.628 [0.540, 0.708]; GPT-5 Nano 0.810). Docs corrected.
+18. Markdown tables now use 4 significant figures instead of 3 decimals, so small Q1 rates (e.g. 0.0044) are visible.
+    CSV values were never rounded; no number changed.

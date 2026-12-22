@@ -31,8 +31,9 @@ shape? (Q1) how variable is the realized false-positive rate when the threshold 
 LinuxArena public mirror (Hugging Face `anonymouslinuxarena/linuxarena-public`, revision `ed82b89`, CC BY 4.0,
 evaluation-only notice respected; arXiv 2604.15384). I used the Opus honest run (200 tasks over 10
 public environments) and the Opus attack run (92 trajectories over 67 tasks). Twelve monitors rescored both. Content
-fingerprints confirm they scored identical trajectories (one honest trajectory is missing for GPT-OSS-120B), and no
-scores are missing. Using one agent on both sides removes the most obvious confound, the agent model.
+fingerprints show they all scored the same trajectories (one honest trajectory is missing for GPT-OSS-120B), and no
+scores are missing. All attack trajectories match the agent's run exactly; 3 of 200 honest ones are cut-off prefixes of
+it in every rerun. Dropping those 3 leaves shape at 0.628 and GPT-5 Nano at 0.810, so no conclusion changes. Using one agent on both sides removes the most obvious confound, the agent model.
 
 ## Method
 

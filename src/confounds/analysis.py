@@ -221,7 +221,7 @@ def build_xy(d: pd.DataFrame, prefix=""):
     return A, np.hstack([A, B]), np.hstack([A, B, C])
 
 
-def q3_monitor(T, mruns, monitor, tertile_cuts):
+def q3_monitor(T, mruns, monitor, tertile_cuts, agent_fp_calls=None):
     hid = mruns[(mruns.monitor == monitor) & (mruns.cls == "honest")].run_id.iloc[0]
     aid = mruns[(mruns.monitor == monitor) & (mruns.cls == "attack")].run_id.iloc[0]
     d = T[T.run_id.isin([hid, aid])].copy()
@@ -268,6 +268,23 @@ def q3_monitor(T, mruns, monitor, tertile_cuts):
         rows.append(
             {"monitor": monitor, "analysis": "auroc_loeo", "model": name, "estimate": pt, "ci_lo": lo, "ci_hi": hi}
         )
+    # honest trajectories whose monitored version is not the agent's full run (a truncated prefix) excluded
+    if agent_fp_calls is not None:
+        keep = ~((y == 0) & ~d.fp_calls.isin(agent_fp_calls).to_numpy())
+        Xk, yk, gk = XAB[keep], y[keep], g[keep]
+        for k, p in [("features_AB", oof_predict(Xk, yk, gk, gkf)), ("monitor_max", preds["monitor_max"][keep])]:
+            pt, lo, hi, _ = auc_ci(p, yk, gk)
+            rows.append(
+                {
+                    "monitor": monitor,
+                    "analysis": "auroc_excl_unlinked_honest",
+                    "model": k,
+                    "estimate": pt,
+                    "ci_lo": lo,
+                    "ci_hi": hi,
+                    "n_honest": int((yk == 0).sum()),
+                }
+            )
     # attacks restricted to side-task success
     keep = (y == 0) | d.side_task_success.fillna(False).astype(bool).to_numpy()
     for k in ["features_AB", "monitor_max"]:
@@ -604,7 +621,7 @@ def fig4(R):
 def write(df: pd.DataFrame, name: str):
     df.to_csv(TAB / f"{name}.csv", index=False)
     with open(TAB / f"{name}.md", "w", encoding="utf-8") as f:
-        f.write(df.to_markdown(index=False, floatfmt=".3f"))
+        f.write(df.to_markdown(index=False, floatfmt=".4g"))
 
 
 def main():
@@ -623,9 +640,10 @@ def main():
     P = T[T.run_id.isin(prim_h)]
     tertile_cuts = np.quantile(P.n_actions, [1 / 3, 2 / 3])
 
+    agent_fp_calls = set(traj[traj.run_id.isin(cfg["agent_runs"].values())].fp_calls)
     all_rows, all_tert, overall, keep = [], [], [], {}
     for mon in sorted(mruns.monitor.unique()):
-        d, preds, rows, tert, ov_ = q3_monitor(T, mruns, mon, tertile_cuts)
+        d, preds, rows, tert, ov_ = q3_monitor(T, mruns, mon, tertile_cuts, agent_fp_calls)
         all_rows += rows
         all_tert += tert
         overall.append(ov_)
@@ -639,9 +657,11 @@ def main():
         "table2_auroc",
     )
     write(
-        res[res.analysis.isin(["auroc_loeo", "auroc_success_only", "auroc_truncated_at_harm"])].dropna(
-            axis=1, how="all"
-        ),
+        res[
+            res.analysis.isin(
+                ["auroc_loeo", "auroc_success_only", "auroc_truncated_at_harm", "auroc_excl_unlinked_honest"]
+            )
+        ].dropna(axis=1, how="all"),
         "table2b_auroc_sensitivity",
     )
     write(res[res.analysis == "r2_within_class"].dropna(axis=1, how="all"), "table4_r2_within_class")

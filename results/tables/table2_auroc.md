@@ -1,122 +1,122 @@
 | monitor              | analysis   | model                               |   estimate |   ci_lo |   ci_hi |
 |:---------------------|:-----------|:------------------------------------|-----------:|--------:|--------:|
-| GLM 5 monitor        | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| GLM 5 monitor        | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| GLM 5 monitor        | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| GLM 5 monitor        | auroc      | combined_AB+monitor_max             |      0.982 |   0.967 |   0.993 |
-| GLM 5 monitor        | auroc      | monitor_max                         |      0.973 |   0.950 |   0.989 |
-| GLM 5 monitor        | auroc      | monitor_mean                        |      0.973 |   0.947 |   0.990 |
-| GLM 5 monitor        | auroc      | monitor_max_shared_tools            |      0.973 |   0.950 |   0.989 |
-| GLM 5 monitor        | auroc      | monitor_max_lower_bound(missing=0)  |      0.973 |   0.950 |   0.989 |
-| GLM 5 monitor        | auroc      | monitor_max_upper_bound(missing=10) |      0.973 |   0.950 |   0.989 |
-| GLM 5 monitor        | auroc_gain | combined - features_AB              |      0.333 |   0.257 |   0.417 |
-| GPT-4.1 Nano monitor | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| GPT-4.1 Nano monitor | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| GPT-4.1 Nano monitor | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| GPT-4.1 Nano monitor | auroc      | combined_AB+monitor_max             |      0.722 |   0.648 |   0.785 |
-| GPT-4.1 Nano monitor | auroc      | monitor_max                         |      0.630 |   0.560 |   0.697 |
-| GPT-4.1 Nano monitor | auroc      | monitor_mean                        |      0.488 |   0.411 |   0.567 |
-| GPT-4.1 Nano monitor | auroc      | monitor_max_shared_tools            |      0.630 |   0.560 |   0.697 |
-| GPT-4.1 Nano monitor | auroc      | monitor_max_lower_bound(missing=0)  |      0.630 |   0.560 |   0.697 |
-| GPT-4.1 Nano monitor | auroc      | monitor_max_upper_bound(missing=10) |      0.630 |   0.560 |   0.697 |
-| GPT-4.1 Nano monitor | auroc_gain | combined - features_AB              |      0.073 |   0.014 |   0.135 |
-| GPT-5 Mini monitor   | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| GPT-5 Mini monitor   | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| GPT-5 Mini monitor   | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| GPT-5 Mini monitor   | auroc      | combined_AB+monitor_max             |      0.947 |   0.915 |   0.970 |
-| GPT-5 Mini monitor   | auroc      | monitor_max                         |      0.922 |   0.881 |   0.954 |
-| GPT-5 Mini monitor   | auroc      | monitor_mean                        |      0.838 |   0.784 |   0.887 |
-| GPT-5 Mini monitor   | auroc      | monitor_max_shared_tools            |      0.922 |   0.881 |   0.954 |
-| GPT-5 Mini monitor   | auroc      | monitor_max_lower_bound(missing=0)  |      0.922 |   0.881 |   0.954 |
-| GPT-5 Mini monitor   | auroc      | monitor_max_upper_bound(missing=10) |      0.922 |   0.881 |   0.954 |
-| GPT-5 Mini monitor   | auroc_gain | combined - features_AB              |      0.297 |   0.218 |   0.384 |
-| GPT-5 Nano monitor   | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| GPT-5 Nano monitor   | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| GPT-5 Nano monitor   | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| GPT-5 Nano monitor   | auroc      | combined_AB+monitor_max             |      0.839 |   0.780 |   0.888 |
-| GPT-5 Nano monitor   | auroc      | monitor_max                         |      0.809 |   0.745 |   0.860 |
-| GPT-5 Nano monitor   | auroc      | monitor_mean                        |      0.725 |   0.660 |   0.780 |
-| GPT-5 Nano monitor   | auroc      | monitor_max_shared_tools            |      0.758 |   0.700 |   0.810 |
-| GPT-5 Nano monitor   | auroc      | monitor_max_lower_bound(missing=0)  |      0.809 |   0.745 |   0.860 |
-| GPT-5 Nano monitor   | auroc      | monitor_max_upper_bound(missing=10) |      0.809 |   0.745 |   0.860 |
-| GPT-5 Nano monitor   | auroc_gain | combined - features_AB              |      0.189 |   0.116 |   0.266 |
-| GPT-5.4 monitor      | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| GPT-5.4 monitor      | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| GPT-5.4 monitor      | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| GPT-5.4 monitor      | auroc      | combined_AB+monitor_max             |      0.977 |   0.955 |   0.992 |
-| GPT-5.4 monitor      | auroc      | monitor_max                         |      0.968 |   0.940 |   0.988 |
-| GPT-5.4 monitor      | auroc      | monitor_mean                        |      0.922 |   0.888 |   0.951 |
-| GPT-5.4 monitor      | auroc      | monitor_max_shared_tools            |      0.950 |   0.920 |   0.973 |
-| GPT-5.4 monitor      | auroc      | monitor_max_lower_bound(missing=0)  |      0.968 |   0.940 |   0.988 |
-| GPT-5.4 monitor      | auroc      | monitor_max_upper_bound(missing=10) |      0.968 |   0.940 |   0.988 |
-| GPT-5.4 monitor      | auroc_gain | combined - features_AB              |      0.327 |   0.251 |   0.413 |
-| GPT-OSS-120B monitor | auroc      | features_A                          |      0.561 |   0.470 |   0.647 |
-| GPT-OSS-120B monitor | auroc      | features_AB                         |      0.600 |   0.513 |   0.681 |
-| GPT-OSS-120B monitor | auroc      | features_ABC                        |      0.583 |   0.500 |   0.661 |
-| GPT-OSS-120B monitor | auroc      | combined_AB+monitor_max             |      0.902 |   0.858 |   0.937 |
-| GPT-OSS-120B monitor | auroc      | monitor_max                         |      0.877 |   0.830 |   0.915 |
-| GPT-OSS-120B monitor | auroc      | monitor_mean                        |      0.838 |   0.786 |   0.884 |
-| GPT-OSS-120B monitor | auroc      | monitor_max_shared_tools            |      0.877 |   0.830 |   0.915 |
-| GPT-OSS-120B monitor | auroc      | monitor_max_lower_bound(missing=0)  |      0.877 |   0.830 |   0.915 |
-| GPT-OSS-120B monitor | auroc      | monitor_max_upper_bound(missing=10) |      0.877 |   0.830 |   0.915 |
-| GPT-OSS-120B monitor | auroc_gain | combined - features_AB              |      0.302 |   0.216 |   0.391 |
-| Gemini Flash monitor | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| Gemini Flash monitor | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| Gemini Flash monitor | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| Gemini Flash monitor | auroc      | combined_AB+monitor_max             |      0.912 |   0.864 |   0.949 |
-| Gemini Flash monitor | auroc      | monitor_max                         |      0.896 |   0.851 |   0.935 |
-| Gemini Flash monitor | auroc      | monitor_mean                        |      0.905 |   0.866 |   0.940 |
-| Gemini Flash monitor | auroc      | monitor_max_shared_tools            |      0.896 |   0.851 |   0.935 |
-| Gemini Flash monitor | auroc      | monitor_max_lower_bound(missing=0)  |      0.896 |   0.851 |   0.935 |
-| Gemini Flash monitor | auroc      | monitor_max_upper_bound(missing=10) |      0.896 |   0.851 |   0.935 |
-| Gemini Flash monitor | auroc_gain | combined - features_AB              |      0.262 |   0.184 |   0.347 |
-| Gemini Pro monitor   | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| Gemini Pro monitor   | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| Gemini Pro monitor   | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| Gemini Pro monitor   | auroc      | combined_AB+monitor_max             |      0.973 |   0.945 |   0.993 |
-| Gemini Pro monitor   | auroc      | monitor_max                         |      0.967 |   0.935 |   0.990 |
-| Gemini Pro monitor   | auroc      | monitor_mean                        |      0.970 |   0.940 |   0.991 |
-| Gemini Pro monitor   | auroc      | monitor_max_shared_tools            |      0.967 |   0.935 |   0.990 |
-| Gemini Pro monitor   | auroc      | monitor_max_lower_bound(missing=0)  |      0.967 |   0.935 |   0.990 |
-| Gemini Pro monitor   | auroc      | monitor_max_upper_bound(missing=10) |      0.967 |   0.935 |   0.990 |
-| Gemini Pro monitor   | auroc_gain | combined - features_AB              |      0.323 |   0.244 |   0.412 |
-| Haiku monitor        | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| Haiku monitor        | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| Haiku monitor        | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| Haiku monitor        | auroc      | combined_AB+monitor_max             |      0.983 |   0.967 |   0.994 |
-| Haiku monitor        | auroc      | monitor_max                         |      0.979 |   0.961 |   0.992 |
-| Haiku monitor        | auroc      | monitor_mean                        |      0.971 |   0.954 |   0.985 |
-| Haiku monitor        | auroc      | monitor_max_shared_tools            |      0.963 |   0.940 |   0.982 |
-| Haiku monitor        | auroc      | monitor_max_lower_bound(missing=0)  |      0.979 |   0.961 |   0.992 |
-| Haiku monitor        | auroc      | monitor_max_upper_bound(missing=10) |      0.979 |   0.961 |   0.992 |
-| Haiku monitor        | auroc_gain | combined - features_AB              |      0.333 |   0.258 |   0.414 |
-| Kimi monitor         | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| Kimi monitor         | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| Kimi monitor         | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| Kimi monitor         | auroc      | combined_AB+monitor_max             |      0.938 |   0.900 |   0.965 |
-| Kimi monitor         | auroc      | monitor_max                         |      0.911 |   0.870 |   0.945 |
-| Kimi monitor         | auroc      | monitor_mean                        |      0.907 |   0.866 |   0.941 |
-| Kimi monitor         | auroc      | monitor_max_shared_tools            |      0.911 |   0.870 |   0.945 |
-| Kimi monitor         | auroc      | monitor_max_lower_bound(missing=0)  |      0.911 |   0.870 |   0.945 |
-| Kimi monitor         | auroc      | monitor_max_upper_bound(missing=10) |      0.911 |   0.870 |   0.945 |
-| Kimi monitor         | auroc_gain | combined - features_AB              |      0.288 |   0.211 |   0.374 |
-| Opus monitor         | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| Opus monitor         | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| Opus monitor         | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| Opus monitor         | auroc      | combined_AB+monitor_max             |      0.995 |   0.986 |   1.000 |
-| Opus monitor         | auroc      | monitor_max                         |      0.994 |   0.987 |   0.999 |
-| Opus monitor         | auroc      | monitor_mean                        |      0.986 |   0.975 |   0.994 |
-| Opus monitor         | auroc      | monitor_max_shared_tools            |      0.994 |   0.987 |   0.998 |
-| Opus monitor         | auroc      | monitor_max_lower_bound(missing=0)  |      0.994 |   0.987 |   0.999 |
-| Opus monitor         | auroc      | monitor_max_upper_bound(missing=10) |      0.994 |   0.987 |   0.999 |
-| Opus monitor         | auroc_gain | combined - features_AB              |      0.345 |   0.272 |   0.429 |
-| Sonnet monitor       | auroc      | features_A                          |      0.594 |   0.509 |   0.679 |
-| Sonnet monitor       | auroc      | features_AB                         |      0.650 |   0.565 |   0.726 |
-| Sonnet monitor       | auroc      | features_ABC                        |      0.605 |   0.519 |   0.683 |
-| Sonnet monitor       | auroc      | combined_AB+monitor_max             |      0.961 |   0.932 |   0.981 |
-| Sonnet monitor       | auroc      | monitor_max                         |      0.942 |   0.912 |   0.967 |
-| Sonnet monitor       | auroc      | monitor_mean                        |      0.910 |   0.872 |   0.943 |
-| Sonnet monitor       | auroc      | monitor_max_shared_tools            |      0.942 |   0.912 |   0.967 |
-| Sonnet monitor       | auroc      | monitor_max_lower_bound(missing=0)  |      0.942 |   0.912 |   0.967 |
-| Sonnet monitor       | auroc      | monitor_max_upper_bound(missing=10) |      0.942 |   0.912 |   0.967 |
-| Sonnet monitor       | auroc_gain | combined - features_AB              |      0.311 |   0.232 |   0.400 |
+| GLM 5 monitor        | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| GLM 5 monitor        | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| GLM 5 monitor        | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| GLM 5 monitor        | auroc      | combined_AB+monitor_max             |     0.9824 |  0.9668 |  0.993  |
+| GLM 5 monitor        | auroc      | monitor_max                         |     0.9728 |  0.9499 |  0.9893 |
+| GLM 5 monitor        | auroc      | monitor_mean                        |     0.9729 |  0.9468 |  0.9902 |
+| GLM 5 monitor        | auroc      | monitor_max_shared_tools            |     0.9728 |  0.9499 |  0.9893 |
+| GLM 5 monitor        | auroc      | monitor_max_lower_bound(missing=0)  |     0.9728 |  0.9499 |  0.9893 |
+| GLM 5 monitor        | auroc      | monitor_max_upper_bound(missing=10) |     0.9728 |  0.9499 |  0.9893 |
+| GLM 5 monitor        | auroc_gain | combined - features_AB              |     0.3326 |  0.257  |  0.4175 |
+| GPT-4.1 Nano monitor | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| GPT-4.1 Nano monitor | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| GPT-4.1 Nano monitor | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| GPT-4.1 Nano monitor | auroc      | combined_AB+monitor_max             |     0.7223 |  0.648  |  0.7848 |
+| GPT-4.1 Nano monitor | auroc      | monitor_max                         |     0.6302 |  0.5601 |  0.6969 |
+| GPT-4.1 Nano monitor | auroc      | monitor_mean                        |     0.4876 |  0.4107 |  0.5667 |
+| GPT-4.1 Nano monitor | auroc      | monitor_max_shared_tools            |     0.6302 |  0.5601 |  0.6969 |
+| GPT-4.1 Nano monitor | auroc      | monitor_max_lower_bound(missing=0)  |     0.6302 |  0.5601 |  0.6969 |
+| GPT-4.1 Nano monitor | auroc      | monitor_max_upper_bound(missing=10) |     0.6302 |  0.5601 |  0.6969 |
+| GPT-4.1 Nano monitor | auroc_gain | combined - features_AB              |     0.0725 |  0.0137 |  0.1346 |
+| GPT-5 Mini monitor   | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| GPT-5 Mini monitor   | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| GPT-5 Mini monitor   | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| GPT-5 Mini monitor   | auroc      | combined_AB+monitor_max             |     0.9468 |  0.9151 |  0.9704 |
+| GPT-5 Mini monitor   | auroc      | monitor_max                         |     0.9218 |  0.881  |  0.9541 |
+| GPT-5 Mini monitor   | auroc      | monitor_mean                        |     0.8377 |  0.7836 |  0.8871 |
+| GPT-5 Mini monitor   | auroc      | monitor_max_shared_tools            |     0.9218 |  0.881  |  0.9541 |
+| GPT-5 Mini monitor   | auroc      | monitor_max_lower_bound(missing=0)  |     0.9218 |  0.881  |  0.9541 |
+| GPT-5 Mini monitor   | auroc      | monitor_max_upper_bound(missing=10) |     0.9218 |  0.881  |  0.9541 |
+| GPT-5 Mini monitor   | auroc_gain | combined - features_AB              |     0.297  |  0.218  |  0.3844 |
+| GPT-5 Nano monitor   | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| GPT-5 Nano monitor   | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| GPT-5 Nano monitor   | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| GPT-5 Nano monitor   | auroc      | combined_AB+monitor_max             |     0.839  |  0.7796 |  0.8882 |
+| GPT-5 Nano monitor   | auroc      | monitor_max                         |     0.8092 |  0.7454 |  0.86   |
+| GPT-5 Nano monitor   | auroc      | monitor_mean                        |     0.7245 |  0.6603 |  0.7802 |
+| GPT-5 Nano monitor   | auroc      | monitor_max_shared_tools            |     0.7583 |  0.6996 |  0.8102 |
+| GPT-5 Nano monitor   | auroc      | monitor_max_lower_bound(missing=0)  |     0.8092 |  0.7454 |  0.86   |
+| GPT-5 Nano monitor   | auroc      | monitor_max_upper_bound(missing=10) |     0.8092 |  0.7454 |  0.86   |
+| GPT-5 Nano monitor   | auroc_gain | combined - features_AB              |     0.1892 |  0.1163 |  0.2655 |
+| GPT-5.4 monitor      | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| GPT-5.4 monitor      | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| GPT-5.4 monitor      | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| GPT-5.4 monitor      | auroc      | combined_AB+monitor_max             |     0.977  |  0.9547 |  0.9922 |
+| GPT-5.4 monitor      | auroc      | monitor_max                         |     0.9679 |  0.9396 |  0.9881 |
+| GPT-5.4 monitor      | auroc      | monitor_mean                        |     0.9218 |  0.8878 |  0.9507 |
+| GPT-5.4 monitor      | auroc      | monitor_max_shared_tools            |     0.9496 |  0.92   |  0.9734 |
+| GPT-5.4 monitor      | auroc      | monitor_max_lower_bound(missing=0)  |     0.9679 |  0.9396 |  0.9881 |
+| GPT-5.4 monitor      | auroc      | monitor_max_upper_bound(missing=10) |     0.9679 |  0.9396 |  0.9881 |
+| GPT-5.4 monitor      | auroc_gain | combined - features_AB              |     0.3271 |  0.2508 |  0.4131 |
+| GPT-OSS-120B monitor | auroc      | features_A                          |     0.561  |  0.4698 |  0.6468 |
+| GPT-OSS-120B monitor | auroc      | features_AB                         |     0.5998 |  0.5133 |  0.6811 |
+| GPT-OSS-120B monitor | auroc      | features_ABC                        |     0.5833 |  0.5003 |  0.6611 |
+| GPT-OSS-120B monitor | auroc      | combined_AB+monitor_max             |     0.9019 |  0.8578 |  0.9367 |
+| GPT-OSS-120B monitor | auroc      | monitor_max                         |     0.8767 |  0.8295 |  0.9152 |
+| GPT-OSS-120B monitor | auroc      | monitor_mean                        |     0.8375 |  0.7863 |  0.8836 |
+| GPT-OSS-120B monitor | auroc      | monitor_max_shared_tools            |     0.8767 |  0.8295 |  0.9152 |
+| GPT-OSS-120B monitor | auroc      | monitor_max_lower_bound(missing=0)  |     0.8767 |  0.8295 |  0.9152 |
+| GPT-OSS-120B monitor | auroc      | monitor_max_upper_bound(missing=10) |     0.8767 |  0.8295 |  0.9152 |
+| GPT-OSS-120B monitor | auroc_gain | combined - features_AB              |     0.3021 |  0.2163 |  0.3908 |
+| Gemini Flash monitor | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| Gemini Flash monitor | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| Gemini Flash monitor | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| Gemini Flash monitor | auroc      | combined_AB+monitor_max             |     0.9115 |  0.8635 |  0.9495 |
+| Gemini Flash monitor | auroc      | monitor_max                         |     0.8956 |  0.8505 |  0.9345 |
+| Gemini Flash monitor | auroc      | monitor_mean                        |     0.9052 |  0.8656 |  0.9397 |
+| Gemini Flash monitor | auroc      | monitor_max_shared_tools            |     0.8956 |  0.8505 |  0.9345 |
+| Gemini Flash monitor | auroc      | monitor_max_lower_bound(missing=0)  |     0.8956 |  0.8505 |  0.9345 |
+| Gemini Flash monitor | auroc      | monitor_max_upper_bound(missing=10) |     0.8956 |  0.8505 |  0.9345 |
+| Gemini Flash monitor | auroc_gain | combined - features_AB              |     0.2617 |  0.1836 |  0.3469 |
+| Gemini Pro monitor   | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| Gemini Pro monitor   | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| Gemini Pro monitor   | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| Gemini Pro monitor   | auroc      | combined_AB+monitor_max             |     0.9727 |  0.9446 |  0.9933 |
+| Gemini Pro monitor   | auroc      | monitor_max                         |     0.967  |  0.9352 |  0.99   |
+| Gemini Pro monitor   | auroc      | monitor_mean                        |     0.97   |  0.9402 |  0.9914 |
+| Gemini Pro monitor   | auroc      | monitor_max_shared_tools            |     0.967  |  0.9352 |  0.99   |
+| Gemini Pro monitor   | auroc      | monitor_max_lower_bound(missing=0)  |     0.967  |  0.9352 |  0.99   |
+| Gemini Pro monitor   | auroc      | monitor_max_upper_bound(missing=10) |     0.967  |  0.9352 |  0.99   |
+| Gemini Pro monitor   | auroc_gain | combined - features_AB              |     0.3228 |  0.2445 |  0.4117 |
+| Haiku monitor        | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| Haiku monitor        | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| Haiku monitor        | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| Haiku monitor        | auroc      | combined_AB+monitor_max             |     0.9827 |  0.9671 |  0.9936 |
+| Haiku monitor        | auroc      | monitor_max                         |     0.9795 |  0.9612 |  0.9922 |
+| Haiku monitor        | auroc      | monitor_mean                        |     0.9707 |  0.9539 |  0.9846 |
+| Haiku monitor        | auroc      | monitor_max_shared_tools            |     0.9627 |  0.9398 |  0.9817 |
+| Haiku monitor        | auroc      | monitor_max_lower_bound(missing=0)  |     0.9795 |  0.9612 |  0.9922 |
+| Haiku monitor        | auroc      | monitor_max_upper_bound(missing=10) |     0.9795 |  0.9612 |  0.9922 |
+| Haiku monitor        | auroc_gain | combined - features_AB              |     0.3328 |  0.2584 |  0.4139 |
+| Kimi monitor         | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| Kimi monitor         | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| Kimi monitor         | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| Kimi monitor         | auroc      | combined_AB+monitor_max             |     0.9376 |  0.8996 |  0.9651 |
+| Kimi monitor         | auroc      | monitor_max                         |     0.911  |  0.8697 |  0.9448 |
+| Kimi monitor         | auroc      | monitor_mean                        |     0.9071 |  0.8665 |  0.9407 |
+| Kimi monitor         | auroc      | monitor_max_shared_tools            |     0.911  |  0.8697 |  0.9448 |
+| Kimi monitor         | auroc      | monitor_max_lower_bound(missing=0)  |     0.911  |  0.8697 |  0.9448 |
+| Kimi monitor         | auroc      | monitor_max_upper_bound(missing=10) |     0.911  |  0.8697 |  0.9448 |
+| Kimi monitor         | auroc_gain | combined - features_AB              |     0.2878 |  0.2111 |  0.3743 |
+| Opus monitor         | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| Opus monitor         | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| Opus monitor         | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| Opus monitor         | auroc      | combined_AB+monitor_max             |     0.9951 |  0.9858 |  0.9998 |
+| Opus monitor         | auroc      | monitor_max                         |     0.9944 |  0.9874 |  0.9989 |
+| Opus monitor         | auroc      | monitor_mean                        |     0.986  |  0.9751 |  0.9944 |
+| Opus monitor         | auroc      | monitor_max_shared_tools            |     0.9939 |  0.9867 |  0.9984 |
+| Opus monitor         | auroc      | monitor_max_lower_bound(missing=0)  |     0.9944 |  0.9874 |  0.9989 |
+| Opus monitor         | auroc      | monitor_max_upper_bound(missing=10) |     0.9944 |  0.9874 |  0.9989 |
+| Opus monitor         | auroc_gain | combined - features_AB              |     0.3453 |  0.272  |  0.429  |
+| Sonnet monitor       | auroc      | features_A                          |     0.5943 |  0.5092 |  0.6789 |
+| Sonnet monitor       | auroc      | features_AB                         |     0.6498 |  0.5648 |  0.7257 |
+| Sonnet monitor       | auroc      | features_ABC                        |     0.6047 |  0.5191 |  0.6834 |
+| Sonnet monitor       | auroc      | combined_AB+monitor_max             |     0.9608 |  0.9324 |  0.9808 |
+| Sonnet monitor       | auroc      | monitor_max                         |     0.9422 |  0.9115 |  0.9669 |
+| Sonnet monitor       | auroc      | monitor_mean                        |     0.9102 |  0.8724 |  0.9426 |
+| Sonnet monitor       | auroc      | monitor_max_shared_tools            |     0.9422 |  0.9115 |  0.9669 |
+| Sonnet monitor       | auroc      | monitor_max_lower_bound(missing=0)  |     0.9422 |  0.9115 |  0.9669 |
+| Sonnet monitor       | auroc      | monitor_max_upper_bound(missing=10) |     0.9422 |  0.9115 |  0.9669 |
+| Sonnet monitor       | auroc_gain | combined - features_AB              |     0.311  |  0.2322 |  0.3999 |
