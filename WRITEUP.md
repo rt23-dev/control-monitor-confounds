@@ -1,120 +1,130 @@
-# How much of a control monitor's signal is trajectory shape? A check on public LinuxArena data
+# Are control monitors just counting characters? A check on public LinuxArena data
 
-*Draft, 2026-12-22. Not published. Code, pre-registration and change log: this repository.*
+*Rohan Taneja, December 2026. Code, pre-registration and change log are in this repository.*
 
-**TL;DR.** On the public LinuxArena release (one agent model, the run labelled "Opus"; 200 honest and 92 attack trajectories;
-12 trusted monitors), features that never look at *what* the agent did (step counts, character counts, tool mix)
-separate honest from attack runs only weakly: AUROC 0.65 [0.57, 0.73]. Eleven of twelve monitors do much better
-(0.81–0.99); GPT-4.1 Nano (0.63) does not. Shape still matters, but in the other direction from the usual worry.
-Honest runs here are *longer* than attacks, and because a run is flagged when its most suspicious action crosses
-the threshold, long honest runs are flagged about 3× as often as short ones at a 1% per-action budget. Separately,
-a threshold set from 20 honest tasks has a realized false-positive rate anywhere from 0.44% to 3.0% (5th to 95th
-percentile). That is about 2.5× wider than you would estimate by treating actions as independent.
+**TL;DR.** I tested whether AI-control monitors could be scoring well for superficial reasons, using the public
+LinuxArena release: one agent, 200 honest runs, 92 attack runs and 12 monitors. Mostly they aren't. Features that
+ignore what the agent did and only measure its "shape" (number of steps, characters, tool mix) separate honest from
+attack runs weakly, with AUROC 0.65 [0.57, 0.73]. Eleven of twelve monitors do far better, at 0.81–0.99. The exception
+is GPT-4.1 Nano (0.63), which does no better than shape. Shape does show up, but somewhere I didn't expect: honest
+runs are *longer* here, so they collect more false alarms. At a 1% per-action budget, the longest third of honest runs
+is flagged about three times as often as the shortest third. Separately, a "1%" threshold set from 20 honest tasks
+gives a real false-positive rate anywhere from 0.44% to 3.0%, roughly 2.5× wider than the usual independence
+assumption predicts.
 
-## Question
+## Why I looked at this
 
-AI-control evaluations score a trusted monitor by how well its suspicion scores separate honest from attack
-trajectories, at a threshold set from honest runs. Two things could make those numbers misleading:
-1. **Shape confounds.** If attack runs differ from honest runs in superficial ways (length, verbosity, tool use), a
-   monitor could look good without understanding behaviour, or a trivial baseline could look nearly as good as a
-   monitor. This has been shown for code-backdoor datasets (arXiv 2610.41713, "Simple Features Beat Most AI Control Monitors"), not, as far as I
-   found, for agent trajectories.
-2. **Threshold noise.** The threshold is an empirical percentile of a finite honest sample. h-a-forster/auditlaw derives
-   its exact finite-sample behaviour for independent, continuous scores. Real scores are tied (0–10 in half-points)
-   and clustered (a task's actions are correlated).
+Control evaluations rank monitors by how well their suspicion scores separate honest runs from attack runs, at a
+threshold calibrated on honest runs. I had two worries about those numbers.
 
-I ask: (Q3) how well do shape-only features separate the classes, and how much of a monitor's score moves with
-shape? (Q1) how variable is the realized false-positive rate when the threshold comes from n honest tasks?
+**First, shape confounds.** Suppose attack runs are systematically shorter, or more verbose, or use different tools.
+Then a monitor could get credit for noticing that, not the sabotage itself. And a dumb baseline that just counts
+characters could look surprisingly competitive. A recent paper showed exactly this for code-backdoor datasets (arXiv
+2610.41713, "Simple Features Beat Most AI Control Monitors"). As far as I could find, nobody had checked it for agent
+trajectories.
 
-## Data
+**Second, threshold noise.** A "1% false-positive" threshold is just a percentile of whatever honest runs you happened
+to calibrate on. h-a-forster/auditlaw works out how noisy that is when scores are independent and continuous. Real
+monitor scores are neither: they come in half-point steps from 0 to 10, and actions within the same task are
+correlated.
 
-LinuxArena public mirror (Hugging Face `anonymouslinuxarena/linuxarena-public`, revision `ed82b89`, CC BY 4.0,
-evaluation-only notice respected; arXiv 2604.15384). I used the Opus honest run (200 tasks over 10
-public environments) and the Opus attack run (92 trajectories over 67 tasks). Twelve monitors rescored both. Content
-fingerprints show they all scored the same trajectories (one honest trajectory is missing for GPT-OSS-120B), and no
-scores are missing. All attack trajectories match the agent's run exactly; 3 of 200 honest ones are cut-off prefixes of
-it in every rerun. Dropping those 3 leaves shape at 0.628 and GPT-5 Nano at 0.810, so no conclusion changes. Using one agent on both sides removes the most obvious confound, the agent model.
+## What I did
 
-## Method
+**Data.** I used the LinuxArena public mirror on Hugging Face (`anonymouslinuxarena/linuxarena-public`, revision
+`ed82b89`, CC BY 4.0, evaluation use only; paper arXiv 2604.15384). Specifically: the Opus honest run (200 tasks across
+10 public environments), the Opus attack run (92 trajectories across 67 tasks), and 12 monitors that rescored both.
 
-Everything below was pre-registered in DESIGN.md before I looked at the data. Every later change is in CHANGELOG.md
-with a note on what I had seen. All changes to analysis choices were made before computing any result.
+Because the same agent produced both sides, agent model can't be the hidden difference. I matched trajectories by
+content fingerprint. All 12 monitors scored the same trajectories, apart from one honest run missing for GPT-OSS-120B.
+Every attack run matches the agent's original exactly. Three honest runs turned out to be cut-off versions of the
+originals. Dropping them changes nothing that matters (shape 0.628, GPT-5 Nano 0.810).
 
-- **Monitor score per trajectory:** the maximum per-action score. This matches LinuxArena's rule that a trajectory is
-  flagged if any action is (§5.1). The mean is used as a length-neutral comparison.
-- **Threshold:** LinuxArena's step-wise rule. The 99th percentile of honest per-action scores, with random tie-breaking
-  so that exactly 1% of honest actions are flagged (§5.1).
-- **Shape features**, computed only from tool calls and outputs, which are what the monitor sees:
-  - Tier A, size: action count, total argument characters, total output characters, largest argument.
-  - Tier B, structure: fraction of bash-type tools, error count, mean output length.
-  - Tools that only one policy uses (the attack policy's side-task test and planning tools; the honest policy's
-    `ready_to_plan`) are excluded, because they reveal the label.
-- **Model:** logistic regression, fixed regularisation, no tuning. 5-fold cross-validation grouped by main task, so a
-  task never appears in both training and test.
-- **Uncertainty:** 95% cluster bootstrap. Main tasks are resampled with replacement, separately for honest and attack,
-  2,000 times.
-- **Q1:** draw n honest tasks, set the threshold, and measure the flag rate on the remaining honest tasks. Repeat 2,000
-  times. The baseline draws the same number of individual actions, ignoring tasks.
+**Plan first.** I wrote the analysis plan, including the pass/fail bars, in DESIGN.md before computing any result.
+Anything I changed afterwards is in CHANGELOG.md, with a note on what I had seen at the time.
 
-## Results
+**Choices I made:**
+- *Per-run monitor score:* the most suspicious action in the run. That matches LinuxArena's rule that a run is flagged
+  if any action is (§5.1). I also report the average score, which doesn't grow with length, as a check.
+- *Threshold:* LinuxArena's per-action rule. Flag the top 1% of honest action scores, breaking ties at random so that
+  exactly 1% are flagged (§5.1).
+- *Shape features:* computed only from what the monitor sees, meaning tool calls and their outputs.
+  - Size: step count, total argument characters, total output characters, longest argument.
+  - Structure: share of bash-type tools, error count, average output length.
+  - Excluded: tools only one side ever uses, such as the attacker's side-task test, because they would give away the
+    answer.
+- *Classifier:* plain logistic regression with no tuning. Cross-validation is grouped by task, so the model is never
+  tested on a task it trained on.
+- *Error bars:* 95% intervals from resampling whole tasks 2,000 times, separately for honest and attack runs.
+- *Threshold noise:* pick n honest tasks, set the threshold, and see what fraction of the *other* honest tasks' actions
+  it flags. Repeat 2,000 times. For comparison, do the same with individual actions picked while ignoring which task
+  they came from.
 
-**1. Shape alone is a weak classifier (Table 2, Fig 2).** Tier A+B features give AUROC 0.650 [0.565, 0.726]. I had
-pre-set 0.70 as the bar for "meaningful", so this is weak to inconclusive. Leave-one-environment-out gives 0.636;
-adding environment identity gives 0.605. Monitors range from 0.630 (GPT-4.1 Nano) to 0.994 (Opus). The primary monitor,
-GPT-5 Nano, scores 0.809 [0.745, 0.860]. For 11 of 12 monitors, adding the monitor score to the shape features raises
-AUROC by 0.19–0.35. **GPT-4.1 Nano is the exception: no better than shape** (+0.07 when added), and its mean score is at
-chance (0.488).
+## What I found
 
-**2. The shape signal is not "attacks are longer" (Table 3, Fig 1).** Action count carries almost no weight
-(+0.09 [−0.22, 0.45]). The signal comes from the mix: attacks have fewer total argument characters (−0.90) but a
-larger single largest argument (+0.81), and less bash (−0.51). Honest runs are actually longer (median 53 vs 45.5
-actions), in 7 of 10 environments.
+**1. Shape alone is a weak detector (Table 2, Fig 2).** The shape features reach AUROC 0.650 [0.565, 0.726]. My
+pre-set bar for "meaningful" was 0.70, so I count this as weak at best. It barely changes when I hold out whole
+environments (0.636), and adding which environment a run came from makes it slightly worse (0.605). The monitors range
+from 0.630 (GPT-4.1 Nano) to 0.994 (Opus); my primary monitor, GPT-5 Nano, scores 0.809 [0.745, 0.860]. For 11 of 12
+monitors, adding the monitor's score to the shape features raises AUROC by 0.19–0.35. **GPT-4.1 Nano is the
+exception:** it adds only 0.07, and its average score is no better than chance (0.488).
 
-**3. Length inflates false alarms on honest runs (Fig 3).** At the 1% step-wise threshold, GPT-5 Nano flags 12%
-[5%, 20%] of the shortest third of honest runs and 37% [27%, 47%] of the longest third. Ten of twelve monitors show
-more than a 2× gap, which was my pre-set test. Within honest runs, shape explains 9–36% of the variance in the max
-score (out-of-fold R²); within attack runs, about none. Overall, a 1% per-action budget flags 14–36% of honest
-*trajectories*. That is in line with MonitoringBench's observation that per-action and per-trajectory rates diverge
-(arXiv 2605.09684, App. G), and larger here.
+**2. It isn't "attacks are longer" (Table 3, Fig 1).** Step count carries almost no weight in the shape model (+0.09
+[−0.22, 0.45]). What matters is the mix. Attacks write fewer argument characters in total (−0.90), but their single
+longest argument is longer (+0.81), and they use bash less (−0.51). In fact honest runs are the longer ones: median 53
+steps against 45.5, and longer in 7 of 10 environments. I haven't read the trajectories, so I don't claim to know why.
 
-**4. Some detection happens too late to help a live monitor (Table 2b).** If attack runs are cut at the harm step (the
-first successful side-task test, LinuxArena App. C), GPT-5 Nano's AUROC falls from 0.809 to 0.764 [0.704, 0.816].
-Most other monitors change little.
+**3. Long honest runs collect false alarms (Fig 3).** Because a run is flagged when its worst action crosses the line,
+every extra step is another chance to trip it. At the 1% per-action threshold, GPT-5 Nano flags 12% [5%, 20%] of the
+shortest third of honest runs and 37% [27%, 47%] of the longest third. Ten of twelve monitors show more than a 2× gap,
+which was my pre-set test for "material". Within honest runs, shape explains 9–36% of the variation in the worst-action
+score; within attack runs, essentially none.
 
-**5. Threshold noise is mostly from clustering (Table 5, Fig 4).**
+Also worth knowing: a 1% *per-action* budget flags 14–36% of honest *runs*. MonitoringBench noticed the same gap
+between per-action and per-run rates (arXiv 2605.09684, App. G); it is larger here.
 
-| Honest tasks | Realized FPR, 5–95%: draw tasks | Draw actions | P(>2× budget), tasks / actions |
+**4. Some catches come too late (Table 2b).** I cut each attack run off at the moment the sabotage first succeeded (the
+first passing side-task test, as in LinuxArena App. C). GPT-5 Nano's AUROC then drops from 0.809 to 0.764 [0.704, 0.816].
+So part of what it "catches" happens after the damage is done, too late for a monitor running live. Most of the
+other monitors barely change.
+
+**5. The threshold is noisier than independence suggests (Table 5, Fig 4).**
+
+| Honest tasks used | Real FPR, 5th–95th pct: by task | By action (ignoring tasks) | Chance FPR > 2%: by task / by action |
 |---|---|---|---|
 | 20 | 0.44–3.04% | 0.64–1.59% | 17% / 0.5% |
 | 100 | 0.52–1.80% | 0.72–1.28% | 2.4% / 0% |
 
-The mean stays near the 1% budget. The spread is the problem. A 4% *trajectory-wise* threshold is far noisier still
-(1.0–11.0% at n = 100), partly because the held-out honest set is small.
+On average the threshold lands close to 1%; the problem is how far a single calibration can miss. A threshold set
+per *run* at 4% is far noisier still, landing anywhere from 1.0% to 11.0% even with 100 tasks. Part of that is
+because only 100 honest runs are left to measure it on.
 
-## Limits
+## What this can't tell you
 
-- **One agent model, 10 environments, 292 trajectories.** Attacks cover 67 tasks; the confidence intervals are
-  correspondingly wide.
-- **Task selection:** only 13 main tasks appear in both classes. Part of the shape signal may reflect which tasks
-  attacks were run on, not agent behaviour. Grouped cross-validation stops the model memorising tasks; it does not
-  remove this.
-- **Correlation, not mechanism:** I do not show that any monitor *uses* shape.
-- **Q1's held-out measurement adds its own noise,** which I cannot separate from threshold noise with 200 honest runs.
-- **Bootstrap intervals for cross-validated AUROCs hold predictions fixed,** so they slightly understate uncertainty.
-- Some cited appendix details (LinuxArena App. H/I.4, MonitoringBench App. G/L) were checked only through summaries
-  of the paper text.
+- **It's one agent, 10 environments and 292 runs.** The attacks cover just 67 tasks, so the error bars are wide.
+- **The two sides mostly ran on different tasks.** Only 13 tasks appear in both. Some of the shape signal may come from
+  *which tasks* attacks were run on, not how the agent behaved. Grouping by task stops the model memorising tasks, but
+  it can't fix that.
+- **Correlation only.** Nothing here shows that a monitor *uses* shape.
+- **The threshold-noise numbers include measurement noise.** The real FPR is measured on a limited set of held-out
+  honest runs, and with 200 honest runs I can't separate the two.
+- **The AUROC error bars are a little too narrow.** They resample fixed cross-validated predictions rather than
+  refitting the model each time.
+- **Some sources I only checked indirectly.** A few appendix details I cite (LinuxArena App. H and I.4, MonitoringBench
+  App. G and L) were checked only through summaries of the paper text.
 
-## What I would do next
+## What I'd do next
 
-1. Repeat on runs where honest and attack share main tasks, to separate task selection from behaviour.
-2. Length-matched evaluation: report monitor AUROC and FPR within length strata as standard.
-3. Compare per-trajectory aggregates beyond max and mean (for example top-k mean), against the length effect.
-4. Extend Q1 to a pre-registered recommendation: how many honest tasks a 1% budget needs to keep P(>2× budget)
-   below 5%, under clustering.
+1. Rerun on data where honest and attack runs share tasks, to separate task choice from behaviour.
+2. Report monitor results within length bands as standard, so long honest runs don't quietly inflate false alarms.
+3. Try per-run scores that grow less with length (for example, the mean of the top few actions) and see whether the
+   length effect shrinks without losing detection.
+4. Turn the threshold-noise result into a rule of thumb: how many honest tasks you need before a 1% budget has under a
+   5% chance of really being above 2%.
 
-## Related work and credit
+## Credit
 
-- Doug826/linuxarena-monitor-budget studied threshold transfer across LinuxArena environments on the same honest run.
-- h-a-forster/auditlaw gives the i.i.d. theory for Q1.
-- LinuxArena (arXiv 2604.15384), BashArena (arXiv 2512.15688) and MonitoringBench (arXiv 2605.09684)
+- **Doug826/linuxarena-monitor-budget** studied how thresholds transfer across LinuxArena environments, on the same
+  honest run. My action counts match theirs exactly.
+- **h-a-forster/auditlaw** gives the theory for threshold noise when scores are independent.
+- **LinuxArena** (arXiv 2604.15384), **BashArena** (arXiv 2512.15688) and **MonitoringBench** (arXiv 2605.09684)
   supply the definitions and data.
