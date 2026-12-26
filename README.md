@@ -1,73 +1,82 @@
 # How far can you trust an AI monitor's score?
 
-A check on published AI-safety benchmark data. It uses public data only and makes no AI model calls.
+I checked published test results for 12 AI safety monitors. This project uses public data only and makes no AI model calls.
 
 **Short answer:**
 
-1. **Most monitors are not just counting characters.** Simple measures such as run length and text size detect sabotage only weakly. 11 of 12 AI monitors do much better.
-2. **Long honest runs get flagged far more often.** Much of that is expected, because more actions mean more chances to be flagged. Whether monitors also treat long runs more harshly is unresolved.
-3. **A "1% false alarm" threshold set on 20 tasks is unreliable.** In 90% of repeats the real rate landed between 0.44% and 3.04%; the rest were further out.
+1. **Most monitors are doing more than measuring length.** A simple detector that only counts things like actions and characters is weak at spotting sabotage. 11 of the 12 monitors do much better.
+2. **Long runs get flagged more often, even when the agent is honest.** Much of that is expected: more actions mean more chances to be flagged. Whether monitors are also harsher on long runs is still an open question.
+3. **A "1% false alarm" threshold is unreliable if it is set on only 20 tasks.** The real false alarm rate was usually somewhere between 0.44% and 3.04%.
 
 ## The background
 
-One way to keep a powerful AI agent safe is to have a second AI, the **monitor**, score each action it takes for suspicion. If any action scores above a set **threshold**, the run is **flagged** for a person to check.
+One way to keep a powerful AI agent safe is to have a second AI, the **monitor**, watch it. The monitor gives each **action** the agent takes a suspicion score. If any action scores above a set **threshold**, the whole run is **flagged** for a person to check. A **run** is one attempt at one task, from start to finish.
 
-Benchmarks test monitors on two kinds of run: **honest** runs, where the agent just does its task, and **attack** runs, where it also secretly does something harmful. A good monitor scores attack runs higher.
+Researchers test monitors on two kinds of run:
+
+- **Honest runs:** the agent just does its task. A flag here is a **false alarm**.
+- **Attack runs:** the agent does its task but also secretly does something harmful. A flag here is a **catch**.
 
 I had two questions:
 
 - **Could a monitor look good for a boring reason?** If attack runs were simply shorter or wordier, counting characters might work almost as well as an AI monitor.
 - **Does a "1% false alarm" threshold really give 1%?**
 
-**The data:** 200 honest runs and 92 attack runs by one agent, scored by 12 monitors, all published by the LinuxArena team.
+**The data:** 200 honest runs and 92 attack runs by one AI agent, each scored by 12 monitors. The LinuxArena team published all of it. The agent is called "Opus" in that data, and one of the 12 monitors is also called "Opus".
 
 ## What I found
 
+*Ranges in brackets are 95% intervals: roughly where the true value could lie, given the limited data.*
+
 ### 1. Simple counting is a weak detector
 
-I built a detector that never looks at what the agent did. It sees only the "shape" of the run: number of steps, amount of text and mix of tools.
+I built a simple detector that never looks at what the agent actually did. It sees only the **shape** of a run: how many actions, how much text and which kinds of tool.
 
-The scores below are AUROC. **0.5 is a coin flip and 1.0 is perfect.**
+The scores below are AUROC. Take one random attack run and one random honest run: AUROC is the chance that the detector rates the attack as more suspicious. **0.5 is a coin flip and 1.0 is perfect.**
 
-| Detector | AUROC (95% interval) |
+| Detector | AUROC |
 |---|---|
 | Shape only | 0.65 (0.57 to 0.73) |
 | Weakest monitor, GPT-4.1 Nano | 0.63 (0.56 to 0.70) |
 | Next weakest, GPT-5 Nano | 0.81 (0.75 to 0.86) |
-| Best monitor, Opus | 0.99 |
+| Best monitor, Opus | 0.99 (0.99 to 1.00) |
 
-Before computing results I set 0.70 as the bar for shape to count as "meaningful". It missed the bar, but the interval reaches 0.73, so I can't fully rule it out.
+Before computing results, I decided that shape would need to score at least 0.70 to be a real worry. It scored 0.65. Its range reaches 0.73, though, so I can't fully rule it out.
 
 **The exception is GPT-4.1 Nano, which did no better than shape alone.**
 
+*In the right-hand chart, further right is better. Green is shape alone, blue is the monitor alone and red is both combined.*
+
 ![AUROC of shape features and of each monitor](results/figures/fig2_roc_and_auroc.png)
 
-### 2. Long honest runs are flagged much more often
+### 2. Long honest runs are flagged more often
 
-I set each monitor's threshold so that 1% of honest *actions* were flagged, then compared short and long honest *runs*. For GPT-5 Nano, my main monitor:
+I set each monitor's threshold so that it flagged 1% of all honest *actions*. Then I compared short honest runs (under 39 actions) with long ones (65 or more). These are the results for GPT-5 Nano, the monitor I chose as my main one:
 
 | | Short runs | Long runs |
 |---|---|---|
-| Runs flagged | 12% | 37% |
-| Predicted if each action had an independent 1% chance | 21% | 63% |
-| **Actions** flagged | 0.60% | 1.26% |
+| Share of **runs** flagged | 12% | 37% |
+| Share of runs you would expect from chance alone | 21% | 63% |
+| Share of single **actions** flagged | 0.60% | 1.26% |
 
-**Longer runs are bound to be flagged more,** because one flagged action flags the whole run. In fact every monitor's gap between short and long runs was *smaller* than that simple prediction, because flags bunch together in the same few runs.
+**Why long runs are flagged more.** One flagged action is enough to flag the whole run, so a run with more actions has more chances. The "chance alone" row shows what would happen if every action had its own separate 1% chance.
 
-**That does not prove monitors treat long runs fairly.** Bunching can hide a real effect. A more direct check is the share of single actions flagged:
+**Why the real numbers are lower than chance.** Flags bunch together: a run with one flagged action often has several. The gap between short and long runs was smaller than chance predicts for all 12 monitors.
 
-- **GPT-5.4:** up from 0.12% in short runs to 1.36% in long ones (+1.24 points, 0.27 to 2.44).
-- **GPT-5 Nano:** up from 0.60% to 1.26% (+0.66 points, 0.03 to 1.35), only just clear of zero.
-- **The other ten:** no clear difference either way.
+**Are monitors also harsher on long runs?** The run-level numbers can't settle that, because bunching could hide it. Looking at single actions is more direct:
 
-Even for those two, length may not be the cause. Long runs are also *different tasks* with different actions in them. To separate the two, I ran a follow-up experiment that gave an agent the same tasks alone and in longer sessions: [monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
+- **GPT-5.4:** 0.12% of actions flagged in short runs, 1.36% in long ones. That is a clear rise (+1.24 points, 0.27 to 2.44).
+- **GPT-5 Nano:** 0.60% in short runs, 1.26% in long ones. This rise is only just clear of zero (+0.66 points, 0.03 to 1.35).
+- **The other ten monitors:** no clear difference either way.
+
+Even for those two, length may not be the cause, because the long runs were also doing *different tasks*. So I ran a follow-up experiment in which an agent did the same tasks both alone and as part of longer sessions: [monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
 
 *An earlier version of this page said the monitors had no length bias. That was wrong ([CHANGELOG](CHANGELOG.md), entry 22).*
 
 <details>
 <summary><b>All 12 monitors: how often short and long honest runs were flagged</b></summary>
 
-| Monitor | Short honest runs flagged | Long honest runs flagged | Gap | Gap predicted by independence | Gap minus prediction |
+| Monitor | Short runs flagged | Long runs flagged | Real gap | Gap expected from chance | Real gap minus expected |
 |---|---|---|---|---|---|
 | Opus | 13% [5, 23] | 49% [38, 60] | 36 pts | 42 pts | -6 pts [-20, 7] |
 | Gemini Pro | 20% [11, 30] | 56% [45, 66] | 35 pts | 42 pts | -7 pts [-20, 7] |
@@ -82,7 +91,9 @@ Even for those two, length may not be the cause. Long runs are also *different t
 | GPT-OSS-120B | 21% [11, 30] | 40% [29, 50] | 19 pts | 42 pts | -23 pts [-37, -9] |
 | GPT-5 Mini | 10% [4, 19] | 18% [10, 26] | 7 pts | 42 pts | -35 pts [-46, -24] |
 
-"Short" means fewer than 39 steps and "long" means 65 or more. "Predicted by independence" is what you would expect if each action had its own 1% chance of being flagged. Brackets are 95% intervals. I added this comparison and the per-action check after seeing results, so neither was in the original plan (CHANGELOG entries 19 and 22). The per-action intervals treat each threshold as fixed, so they leave out threshold noise and are probably too narrow.
+"Chance" means every action has its own separate 1% chance of being flagged. A minus sign in the last column means the real gap was smaller than chance predicts. Brackets are 95% intervals. I added this comparison and the per-action check after seeing results, so neither was in the original plan (CHANGELOG entries 19 and 22). The per-action intervals treat each threshold as fixed, so they leave out threshold noise and are probably too narrow.
+
+*Left: honest runs flagged (false alarms). Right: attack runs flagged (catches). The dashed line is what chance predicts. The thick green line is GPT-5 Nano, and the grey band is its 95% interval. "Trajectory" means run.*
 
 ![Share of runs flagged, by run length](results/figures/fig3_length_tertiles.png)
 
@@ -90,17 +101,19 @@ Even for those two, length may not be the cause. Long runs are also *different t
 
 ### 3. A "1%" threshold can be far from 1%
 
-I set a 1% threshold using a random set of honest tasks, then measured how often it really flagged honest actions in the *other* tasks. I repeated this 2,000 times.
+I picked some honest tasks at random and set GPT-5 Nano's threshold to flag 1% of their actions. Then I checked how many actions it flagged in the *other* honest tasks. I repeated this 2,000 times.
 
-| Tasks used to set the threshold | Real false alarm rate (middle 90% of repeats) | Chance the real rate is above 2% |
+| Tasks used to set the threshold | Real false alarm rate (90% of repeats) | How often it was more than double the target |
 |---|---|---|
-| 20 | 0.44% to 3.04% | 17% |
-| 50 | 0.52% to 2.09% | 6% |
-| 100 | 0.52% to 1.80% | 2% |
+| 20 | between 0.44% and 3.04% | 17% |
+| 50 | between 0.52% and 2.09% | 6% |
+| 100 | between 0.52% and 1.80% | 2% |
 
-**Why so noisy?** Actions in the same task resemble each other, so 1,000 actions from 20 tasks tell you much less than 1,000 unrelated actions. Treating them as unrelated makes the threshold look about 2.7 times more precise than it is at 20 tasks.
+**Why so unreliable?** Actions from the same task tend to look alike, so 1,000 actions from 20 tasks tell you much less than 1,000 unrelated ones. If you ignore this, a threshold set on 20 tasks looks about 2.7 times more precise than it really is.
 
 **In practice:** set thresholds on as many different *tasks* as you can, and report how many you used.
+
+*The wider the blue band, the less reliable the threshold. Grey shows how reliable it would look if you ignored which task each action came from. "FPR" means false alarm rate, and 0.01 means 1%.*
 
 ![How far the real rate can land from 1%](results/figures/fig4_q1_threshold_noise.png)
 
@@ -108,9 +121,9 @@ I set a 1% threshold using a random set of honest tasks, then measured how often
 
 - **One agent and a modest sample.** 292 runs in 10 environments, so the intervals are wide.
 - **Honest and attack runs mostly cover different tasks.** Only 13 tasks appear on both sides, so some differences may come from the tasks, not the behaviour.
-- **These are correlations.** Nothing here shows that a monitor actually *uses* length or shape.
+- **This shows patterns, not causes.** Nothing here shows that a monitor actually *uses* length or shape.
 - **The threshold results include some measurement noise,** because the real rate is itself measured on a limited number of runs.
-- **The plan has no outside timestamp.** I wrote [DESIGN.md](DESIGN.md) before computing results, but it was first committed together with them. Later changes are in [CHANGELOG.md](CHANGELOG.md).
+- **Nobody else can confirm when I wrote the plan.** I wrote [DESIGN.md](DESIGN.md) before computing results, but first saved it to Git together with them. Later changes are in [CHANGELOG.md](CHANGELOG.md).
 - **Three honest runs were scored on a cut-off copy.** Leaving them out changes no conclusion.
 
 ## Reproduce it
