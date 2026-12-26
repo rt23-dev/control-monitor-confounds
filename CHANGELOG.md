@@ -104,3 +104,8 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
     - CLAIMS R3 said 11 of 12 monitors scored at least 0.81. GPT-5 Nano is 0.809, so it now says 0.809.
     - CLAIMS no longer refers to an unpublished draft.
     - Added a link to the follow-up experiment, monitor-length-experiment.
+25. Softened the per-action length claim (entry 22); no number changed. README called GPT-5.4's rise "clear". It is one of
+    12 monitors tested after seeing results, with no correction for multiple comparisons, and 10 runs hold 84% of its
+    flags. README, WRITEUP and CLAIMS now treat GPT-5.4 and GPT-5 Nano as leads. RESULTS already had these caveats.
+26. Added a note on AI use to README and WRITEUP, and a plain-language "Why this matters" section to README. Its 44 to 304
+    false alarms are the 20-task range in Table 5 (0.44% to 3.04%) applied to 10,000 actions.

@@ -2,7 +2,20 @@
 
 I checked published test results for 12 AI safety monitors. This project uses public data only and makes no AI model calls.
 
-**Short answer:**
+*The idea and the method are mine. I used Claude Code to help write the code, the analysis and the documents, and I reviewed everything it produced.*
+
+## Why this matters
+
+AI agents can now do real work on computers, such as changing code and running commands. If one does something harmful, by mistake or on purpose, someone needs to notice. People can't read every step, so one plan is to have a second AI watch and raise an alarm. **That only helps if the alarm can be trusted.**
+
+Think of a smoke detector. Before relying on one, you'd want to know two things:
+
+- **Does it detect smoke, or something that often comes with it?** A monitor could look good in tests just because harmful runs happened to be shorter or wordier. It could then miss real sabotage that didn't fit the pattern.
+- **Does it go off as often as the label says?** Suppose an agent takes 10,000 harmless actions and the alarm is set to go off on 1% of them. That should mean about 100 false alarms. In my tests, a setting based on only 20 tasks usually gave a rate that works out to between 44 and 304. Too many, and people start ignoring the alarm. Too few can mean the alarm is not sensitive enough, so real problems slip past.
+
+This project checks both, using published test results.
+
+## Short answer
 
 1. **Most monitors are doing more than measuring length.** A simple detector that only counts things like actions and characters is weak at spotting sabotage. 11 of the 12 monitors do much better.
 2. **Long runs get flagged more often, even when the agent is honest.** Much of that is expected: more actions mean more chances to be flagged. Whether monitors are also harsher on long runs is still an open question.
@@ -65,11 +78,13 @@ I set each monitor's threshold so that it flagged 1% of all honest *actions*. Th
 
 **Are monitors also harsher on long runs?** The run-level numbers can't settle that, because bunching could hide it. Looking at single actions is more direct:
 
-- **GPT-5.4:** 0.12% of actions flagged in short runs, 1.36% in long ones. That is a clear rise (+1.24 points, 0.27 to 2.44).
+- **GPT-5.4:** 0.12% of actions flagged in short runs, 1.36% in long ones. The interval is above zero (+1.24 points, 0.27 to 2.44), but 10 runs hold 84% of this monitor's flags, so a few runs drive the result.
 - **GPT-5 Nano:** 0.60% in short runs, 1.26% in long ones. This rise is only just clear of zero (+0.66 points, 0.03 to 1.35).
 - **The other ten monitors:** no clear difference either way.
 
-Even for those two, length may not be the cause, because the long runs were also doing *different tasks*. So I ran a follow-up experiment in which an agent did the same tasks both alone and as part of longer sessions: [monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
+**Treat these two as leads, not findings.** I tested 12 monitors after seeing results and did not correct for that. With 12 tries, a gap or two can appear by luck.
+
+Even if the rises are real, length may not be the cause, because the long runs were also doing *different tasks*. So I ran a follow-up experiment in which an agent did the same tasks both alone and as part of longer sessions: [monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
 
 *An earlier version of this page said the monitors had no length bias. That was wrong ([CHANGELOG](CHANGELOG.md), entry 22).*
 

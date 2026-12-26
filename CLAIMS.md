@@ -38,7 +38,7 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 | R6 | Honest median 53 vs attack 45.5 actions; honest longer in 7 of 10 environments | `table_median_length_by_env.md`; Fig 1 | Ran |
 | R7 | GPT-5 Nano flags 12% [5, 20] of short vs 37% [27, 47] of long honest runs; 10 of 12 monitors > 2× | `table_length_tertiles.md`, Fig 3 | Ran |
 | R7b | Independence (1 − 0.99^k per run) predicts 21% short vs 63% long (42-point gap); every monitor's observed gap is smaller (excess −6 to −35 points; GPT-5 Nano −17 [−29, −5]); CI below zero for GPT-5 Nano, GPT-5.4, GPT-OSS-120B, GPT-5 Mini; overall prediction 43% vs observed 14–36% | `table_length_vs_independence.md` | Ran (added after review; CHANGELOG 19) |
-| R7c | Share of honest actions flagged, short vs long runs: GPT-5.4 0.12% vs 1.36% (+1.24 points [0.27, 2.44]); GPT-5 Nano 0.60% vs 1.26% (+0.66 [0.03, 1.35]); other ten CIs include zero | `table_action_rate_by_length.md` | Ran (exploratory; CHANGELOG 22) |
+| R7c | Share of honest actions flagged, short vs long runs: GPT-5.4 0.12% vs 1.36% (+1.24 points [0.27, 2.44]); GPT-5 Nano 0.60% vs 1.26% (+0.66 [0.03, 1.35]); other ten CIs include zero. Not corrected for 12 comparisons; 10 runs hold 84% of GPT-5.4's flags | `table_action_rate_by_length.md` | Ran (exploratory; CHANGELOG 22) |
 | R8 | Within-class OOF R² of max score on shape: honest 0.09–0.36, attack −0.13 to 0.05 | `table4_r2_within_class.md` | Ran |
 | R9 | 1% step-wise budget flags 14–36% of honest trajectories | `table_overall_rates.md` | Ran |
 | R10 | Truncation at harm step: GPT-5 Nano 0.809 → 0.764 [0.704, 0.816]; most others change little | `table2b_auroc_sensitivity.md` | Ran |
@@ -53,7 +53,7 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 - What the coefficient pattern in R5 means behaviourally (no trajectories were read).
 - Anything from BashArena's 26% headline or its 0.08%/0.09% step-wise figure (the paper is internally inconsistent; CHANGELOG 16).
 - That MonitoringBench is a Redwood Research paper (one of four authors lists Redwood).
-- That monitors are, or are not, biased against long runs in general. R7b cannot settle it, and R7c gives some evidence for two of twelve. An earlier version wrongly read R7b as showing no bias.
+- That monitors are, or are not, biased against long runs in general. R7b cannot settle it, and R7c gives only uncorrected, exploratory leads for two of twelve. An earlier version wrongly read R7b as showing no bias.
 
 ## Gaps
 - LinuxArena App. H/I.4 were checked only through summaries. They are cited only in DESIGN.md, not in the write-up.

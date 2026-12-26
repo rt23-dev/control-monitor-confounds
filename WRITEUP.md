@@ -1,6 +1,8 @@
 # Are control monitors just counting characters? A check on public LinuxArena data
 
-*Rohan Taneja, December 2026. Code, pre-registration and change log are in this repository.*
+*Rohan Taneja, December 2026. Code, pre-registration and change log are in this repository.
+The idea and the method are mine. I used Claude Code to help write the code, the analysis and this write-up, and I
+reviewed everything it produced.*
 
 **TL;DR.** I tested whether AI-control monitors could be scoring well for superficial reasons, using the public
 LinuxArena release: one agent, 200 honest runs, 92 attack runs and 12 monitors. Features that ignore what the agent
@@ -10,7 +12,7 @@ evidence is suggestive rather than conclusive. Eleven of twelve monitors do far 
 (0.63) does not. Long honest runs do get flagged more often (12% vs 37% for GPT-5 Nano at a 1% per-action budget),
 but flagging a run when any action crosses the line predicts an even bigger gap under independence. Whether the
 monitors add a length bias of their own is unresolved: two of twelve flag a higher share of *actions* in long runs, one
-of them only marginally. Separately, a "1%" threshold set from 20 honest tasks
+of them only marginally, with no correction for testing twelve. Separately, a "1%" threshold set from 20 honest tasks
 gives a real false-positive rate anywhere from 0.44% to 3.0%, about 2.7× wider than the usual independence
 assumption predicts.
 
@@ -89,9 +91,9 @@ interval excludes zero for three other monitors too. Flags bunch up within runs.
 I first concluded from this that the monitors have no length bias. That was a mistake: bunching lowers the per-run
 rate and can hide a real effect. The direct test is the share of *actions* flagged in short and long runs. It rises for
 GPT-5.4 (0.12% to 1.36%, +1.24 points [0.27, 2.44]) and, only just clear of zero, for GPT-5 Nano (0.60% to 1.26%,
-+0.66 [0.03, 1.35]). For the other ten the interval includes zero. I read that as some evidence for two monitors and
-no clear answer for the rest: it is twelve comparisons, run after seeing results, with each threshold treated as fixed, and long runs are
-different tasks as well as longer ones. A follow-up experiment gives one agent the same tasks alone and in longer sessions:
++0.66 [0.03, 1.35]). For the other ten the interval includes zero. I read those two as leads, not findings. These are
+twelve comparisons, run after seeing results and not corrected for multiple testing. Each threshold is treated as
+fixed, 10 runs hold 84% of GPT-5.4's flags, and long runs are different tasks as well as longer ones. A follow-up experiment gives one agent the same tasks alone and in longer sessions:
 [monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
 
 Within honest runs, shape explains 9–36% of the variation in the worst-action score; within attack runs, essentially
