@@ -123,8 +123,6 @@ I picked some honest tasks at random and set GPT-5 Nano's threshold to flag 1% o
 - **Honest and attack runs mostly cover different tasks.** Only 13 tasks appear on both sides, so some differences may come from the tasks, not the behaviour.
 - **This shows patterns, not causes.** Nothing here shows that a monitor actually *uses* length or shape.
 - **The threshold results include some measurement noise,** because the real rate is itself measured on a limited number of runs.
-- **Nobody else can confirm when I wrote the plan.** I wrote [DESIGN.md](DESIGN.md) before computing results, but first saved it to Git together with them. Later changes are in [CHANGELOG.md](CHANGELOG.md).
-- **Three honest runs were scored on a cut-off copy.** Leaving them out changes no conclusion.
 
 ## Reproduce it
 
