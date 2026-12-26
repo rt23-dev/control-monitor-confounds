@@ -40,7 +40,8 @@ content fingerprint. All 12 monitors scored the same trajectories, apart from on
 Every attack run matches the agent's original exactly. Three honest runs turned out to be cut-off versions of the
 originals. Dropping them changes nothing that matters (shape 0.628, GPT-5 Nano 0.810).
 
-**Plan first.** I wrote the analysis plan, including the pass/fail bars, in DESIGN.md before computing any result.
+**Plan first.** I wrote the analysis plan, including the pass/fail bars, in DESIGN.md before computing any result
+(it was first committed together with the results, so the order has no outside proof).
 Anything I changed afterwards is in CHANGELOG.md, with a note on what I had seen at the time.
 
 **Choices I made:**
@@ -71,7 +72,7 @@ exception:** it adds only 0.07, and its average score is no better than chance (
 
 **2. It isn't "attacks are longer" (Table 3, Fig 1).** Step count carries almost no weight in the shape model (+0.09
 [−0.22, 0.45]). What matters is the mix. Attacks write fewer argument characters in total (−0.90), but their single
-longest argument is longer (+0.81), and they use bash less (−0.51). In fact honest runs are the longer ones: median 53
+longest argument is longer (+0.81), and they use bash less (−0.51). Each figure is the effect of one feature with the others held fixed. In fact honest runs are the longer ones: median 53
 steps against 45.5, and longer in 7 of 10 environments. I haven't read the trajectories, so I don't claim to know why.
 
 **3. Long honest runs collect more false alarms, and the flagging rule alone would cause that (Fig 3).** Because a run is
@@ -89,8 +90,9 @@ I first concluded from this that the monitors have no length bias. That was a mi
 rate and can hide a real effect. The direct test is the share of *actions* flagged in short and long runs. It rises for
 GPT-5.4 (0.12% to 1.36%, +1.24 points [0.27, 2.44]) and, only just clear of zero, for GPT-5 Nano (0.60% to 1.26%,
 +0.66 [0.03, 1.35]). For the other ten the interval includes zero. I read that as some evidence for two monitors and
-no clear answer for the rest: it is twelve comparisons, run after seeing results, and long runs are different tasks
-as well as longer ones.
+no clear answer for the rest: it is twelve comparisons, run after seeing results, with each threshold treated as fixed, and long runs are
+different tasks as well as longer ones. A follow-up experiment gives one agent the same tasks alone and in longer sessions:
+[monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
 
 Within honest runs, shape explains 9–36% of the variation in the worst-action score; within attack runs, essentially
 none. That is out-of-fold R²: I predict each run's score from its shape features with a linear regression trained

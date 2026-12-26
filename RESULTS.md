@@ -35,7 +35,7 @@ but far less than 11 of the 12 monitors do.
 is at chance (0.488 [0.411, 0.567]). So on this data its max-score signal is about as informative as counting characters.
 
 **What drives the shape signal** (Table 3, standardized logistic coefficients, GPT-5 Nano data, CIs from 2,000
-cluster-bootstrap refits): it is *not* the number of actions (+0.09 [−0.22, 0.45]). It is the mix: attacks have fewer total
+cluster-bootstrap refits): holding the other features fixed, it is *not* the number of actions (+0.09 [−0.22, 0.45]). It is the mix: attacks have fewer total
 argument characters (−0.90 [−1.80, −0.02]) but a larger single largest argument (+0.81 [0.22, 1.47]), and a lower bash
 fraction (−0.51 [−0.84, −0.21]). I do not interpret what those mean behaviourally; that would need reading trajectories.
 

@@ -1,6 +1,6 @@
 # Claims and evidence
 
-Every claim in README.md, WRITEUP.md and the LessWrong draft, the evidence for it, and its status. The three documents use the same numbers.
+Every claim in README.md and WRITEUP.md, the evidence for it, and its status. Both documents use the same numbers.
 **Ran** = produced by `uv run python -m confounds.analysis` (or the noted command) on 2026-12-22 and checked against the
 output. **Source** = taken from a cited paper, checked against its text. **Source (summary)** = checked only through a
 summary of the paper's text, not read word for word. **Not claimed** = deliberately left out.
@@ -32,7 +32,7 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 |---|---|---|---|
 | R1 | Shape A+B AUROC 0.650 [0.565, 0.726]; below pre-set 0.70 | `table2_auroc.md` | Ran |
 | R2 | Tier A 0.594; A+B+env 0.605; leave-one-env-out 0.636 | `table2_auroc.md`, `table2b_auroc_sensitivity.md` | Ran |
-| R3 | Monitors 0.630–0.994; GPT-5 Nano 0.809 [0.745, 0.860]; 11 of 12 ≥ 0.81 | `table2_auroc.md`, Fig 2 | Ran |
+| R3 | Monitors 0.630–0.994; GPT-5 Nano 0.809 [0.745, 0.860]; 11 of 12 ≥ 0.809 | `table2_auroc.md`, Fig 2 | Ran |
 | R4 | Adding the monitor to shape raises AUROC by 0.19–0.35 for 11 monitors; GPT-4.1 Nano +0.07; its mean-score AUROC 0.488 | `table2_auroc.md` | Ran |
 | R5 | Action count coefficient +0.09 [−0.22, 0.45]; arg chars −0.90; max arg +0.81; bash fraction −0.51 | `table3_coefficients_primary.md` | Ran |
 | R6 | Honest median 53 vs attack 45.5 actions; honest longer in 7 of 10 environments | `table_median_length_by_env.md`; Fig 1 | Ran |
@@ -56,4 +56,4 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 - That monitors are, or are not, biased against long runs in general. R7b cannot settle it, and R7c gives some evidence for two of twelve. An earlier version wrongly read R7b as showing no bias.
 
 ## Gaps
-- LinuxArena App. H/I.4 were checked only through summaries. They are cited only in DESIGN.md, not in the write-up or post.
+- LinuxArena App. H/I.4 were checked only through summaries. They are cited only in DESIGN.md, not in the write-up.

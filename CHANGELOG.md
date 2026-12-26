@@ -93,3 +93,14 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
 23. Correction: WRITEUP described auditlaw's theory as covering only independent, continuous scores. Its README covers
     discrete scores too. Entry 5's reason for using an empirical baseline (that auditlaw's closed forms assume
     continuous scores) was therefore wrong; clustering within tasks is the reason that stands.
+
+## 2026-12-26: clearer README and wording corrections (no number changed)
+24. README rewritten in plainer language. Corrections made at the same time:
+    - It said the share of actions flagged "shouldn't change with length if a monitor treats every action alike". That
+      is too strong: long runs contain different actions, so the share can differ without any length bias.
+    - Docs now say that the per-action intervals (entry 22) treat each threshold as fixed, and that the coefficients
+      in Table 3 hold the other features fixed.
+    - Docs now say that DESIGN.md was first committed together with the results, so git does not prove it came first.
+    - CLAIMS R3 said 11 of 12 monitors scored at least 0.81. GPT-5 Nano is 0.809, so it now says 0.809.
+    - CLAIMS no longer refers to an unpublished draft.
+    - Added a link to the follow-up experiment, monitor-length-experiment.

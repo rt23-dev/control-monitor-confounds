@@ -1,46 +1,71 @@
-# Are AI-control monitors just counting characters?
+# How far can you trust an AI monitor's score?
 
-In AI control, a weaker *trusted monitor* watches a stronger agent and gives each action a suspicion score from 0 to
-10. If an action scores above a threshold, a human audits it. Benchmarks then report how well each monitor separates
-honest runs from runs where the agent is secretly sabotaging something.
+A check on published AI-safety benchmark data. It uses public data only and makes no AI model calls.
 
-I wanted to know two things:
+**Short answer:**
 
-1. **Could a monitor look good for boring reasons?** If attack runs are shorter, wordier or use different tools, then
-   something that only counts steps and characters might do nearly as well as an LLM monitor. In that case the
-   benchmark would partly be measuring *shape*, not understanding.
-2. **How much should you trust a "1% false-positive" threshold** that was set from a modest number of honest runs?
+1. **Most monitors are not just counting characters.** Simple measures such as run length and text size detect sabotage only weakly. 11 of 12 AI monitors do much better.
+2. **Long honest runs get flagged far more often.** Much of that is expected, because more actions mean more chances to be flagged. Whether monitors also treat long runs more harshly is unresolved.
+3. **A "1% false alarm" threshold set on 20 tasks is unreliable.** In 90% of repeats the real rate landed between 0.44% and 3.04%; the rest were further out.
 
-I answered both using only public data: the monitor scores the LinuxArena team already released. The code makes no
-model API calls (you can check `src/`), and the dataset is a free download, so the project cost nothing beyond running it
-on my own computer.
+## The background
+
+One way to keep a powerful AI agent safe is to have a second AI, the **monitor**, score each action it takes for suspicion. If any action scores above a set **threshold**, the run is **flagged** for a person to check.
+
+Benchmarks test monitors on two kinds of run: **honest** runs, where the agent just does its task, and **attack** runs, where it also secretly does something harmful. A good monitor scores attack runs higher.
+
+I had two questions:
+
+- **Could a monitor look good for a boring reason?** If attack runs were simply shorter or wordier, counting characters might work almost as well as an AI monitor.
+- **Does a "1% false alarm" threshold really give 1%?**
+
+**The data:** 200 honest runs and 92 attack runs by one agent, scored by 12 monitors, all published by the LinuxArena team.
 
 ## What I found
 
-**Question 1: shape is a weak detector, though the evidence isn't conclusive.** Features that ignore what the agent
-actually did and only measure shape (step counts, character counts, tool mix) separate honest from attack runs with
-an AUROC of 0.65 [0.57, 0.73]. Before seeing any results I had set 0.70 as the bar for "meaningful". The point
-estimate is below that bar, but the interval reaches 0.73, and only 13 tasks have both honest and attack runs, so I
-can't rule shape out. 11 of the 12 monitors do much better, at 0.81 to 0.99. The one exception is GPT-4.1 Nano, at
-0.63, which is no better than shape.
+### 1. Simple counting is a weak detector
 
-**1. Flagging a run when *any* action crosses the line penalizes long runs, even if the monitor ignores length.** Honest runs here are longer than attacks (median 53 steps against 45.5). At a 1% per-action budget, GPT-5
-Nano flags 12% of the shortest third of honest runs and 37% of the longest third. But arithmetic
-alone predicts a large gap. If each action were flagged independently with probability 1%, a run with *k* scored actions would
-be flagged with probability 1 − 0.99<sup>k</sup>: about 18% at 20 actions, 41% at 53 and 63% at 100. Applying that to each
-honest run's own action count predicts 21% for the short third and 63% for the long third, a 42-point gap.
+I built a detector that never looks at what the agent did. It sees only the "shape" of the run: number of steps, amount of text and mix of tools.
 
-Every monitor's observed gap is *smaller* than that prediction. For four of them (GPT-5 Nano, GPT-5.4, GPT-OSS-120B,
-GPT-5 Mini) the 95% interval excludes zero. In other words, flags bunch up in fewer runs than independence implies,
-because a run with one suspicious-looking action tends to have several.
+The scores below are AUROC. **0.5 is a coin flip and 1.0 is perfect.**
 
-**That does not show the monitors are free of length bias.** An earlier version of this page said it did, and that was
-wrong: clustering lowers the per-run rate and can hide a real effect. The direct test is the share of *actions*
-flagged, which shouldn't change with length if a monitor treats every action alike. For GPT-5.4 it rises from 0.12% in
-short runs to 1.36% in long ones (+1.24 points [0.27, 2.44]). For GPT-5 Nano it rises from 0.60% to 1.26% (+0.66
-[0.03, 1.35]), only just clear of zero. For the other ten the interval includes zero, and four of them point the other way.
-So there is some evidence of a length effect in two monitors and no clear answer for the rest. With twelve
-comparisons, one marginal result is unsurprising, and long runs are also different tasks, so length may not be the cause.
+| Detector | AUROC (95% interval) |
+|---|---|
+| Shape only | 0.65 (0.57 to 0.73) |
+| Weakest monitor, GPT-4.1 Nano | 0.63 (0.56 to 0.70) |
+| Next weakest, GPT-5 Nano | 0.81 (0.75 to 0.86) |
+| Best monitor, Opus | 0.99 |
+
+Before computing results I set 0.70 as the bar for shape to count as "meaningful". It missed the bar, but the interval reaches 0.73, so I can't fully rule it out.
+
+**The exception is GPT-4.1 Nano, which did no better than shape alone.**
+
+![AUROC of shape features and of each monitor](results/figures/fig2_roc_and_auroc.png)
+
+### 2. Long honest runs are flagged much more often
+
+I set each monitor's threshold so that 1% of honest *actions* were flagged, then compared short and long honest *runs*. For GPT-5 Nano, my main monitor:
+
+| | Short runs | Long runs |
+|---|---|---|
+| Runs flagged | 12% | 37% |
+| Predicted if each action had an independent 1% chance | 21% | 63% |
+| **Actions** flagged | 0.60% | 1.26% |
+
+**Longer runs are bound to be flagged more,** because one flagged action flags the whole run. In fact every monitor's gap between short and long runs was *smaller* than that simple prediction, because flags bunch together in the same few runs.
+
+**That does not prove monitors treat long runs fairly.** Bunching can hide a real effect. A more direct check is the share of single actions flagged:
+
+- **GPT-5.4:** up from 0.12% in short runs to 1.36% in long ones (+1.24 points, 0.27 to 2.44).
+- **GPT-5 Nano:** up from 0.60% to 1.26% (+0.66 points, 0.03 to 1.35), only just clear of zero.
+- **The other ten:** no clear difference either way.
+
+Even for those two, length may not be the cause. Long runs are also *different tasks* with different actions in them. To separate the two, I ran a follow-up experiment that gave an agent the same tasks alone and in longer sessions: [monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
+
+*An earlier version of this page said the monitors had no length bias. That was wrong ([CHANGELOG](CHANGELOG.md), entry 22).*
+
+<details>
+<summary><b>All 12 monitors: how often short and long honest runs were flagged</b></summary>
 
 | Monitor | Short honest runs flagged | Long honest runs flagged | Gap | Gap predicted by independence | Gap minus prediction |
 |---|---|---|---|---|---|
@@ -57,57 +82,60 @@ comparisons, one marginal result is unsurprising, and long runs are also differe
 | GPT-OSS-120B | 21% [11, 30] | 40% [29, 50] | 19 pts | 42 pts | -23 pts [-37, -9] |
 | GPT-5 Mini | 10% [4, 19] | 18% [10, 26] | 7 pts | 42 pts | -35 pts [-46, -24] |
 
-"Short" means fewer than 39 steps and "long" means 65 or more. Those cut-offs split all the primary monitor's runs,
-honest and attack together, into thirds. "Gap minus prediction" carries a 95% task-level bootstrap interval. This
-comparison and the per-action test were added after I had seen results and were not in my original plan (CHANGELOG
-entries 19 and 22). Sources: `results/tables/table_length_tertiles.md`, `results/tables/table_length_vs_independence.md`,
-`results/tables/table_action_rate_by_length.md`, Fig 3.
+"Short" means fewer than 39 steps and "long" means 65 or more. "Predicted by independence" is what you would expect if each action had its own 1% chance of being flagged. Brackets are 95% intervals. I added this comparison and the per-action check after seeing results, so neither was in the original plan (CHANGELOG entries 19 and 22). The per-action intervals treat each threshold as fixed, so they leave out threshold noise and are probably too narrow.
 
-**2. A "1%" threshold set from a few honest runs is much noisier than it looks.** I set the threshold from 20
-randomly chosen honest tasks, measured the false-positive rate on the other honest tasks, and repeated this 2,000
-times. The real rate landed anywhere from 0.44% to 3.04% (5th to 95th percentile), and it was above 2% in 17% of
-repeats.
+![Share of runs flagged, by run length](results/figures/fig3_length_tertiles.png)
 
-*The comparison.* I then did the same thing but drew the same number of individual actions at random from all
-honest actions, ignoring which task each came from. That is what you would get if actions were independent. This
-time the range was only 0.64% to 1.59%. The task-based range is 2.7× wider (a width of 2.60 points against 0.95).
-With 100 tasks the gap shrinks to 2.3× (0.52–1.80% against 0.72–1.28%).
+</details>
 
-Those two ranges are each measured on what the calibration didn't use (held-out tasks, or undrawn actions), so they
-aren't scored on exactly the same set. As a like-for-like check, I scored both thresholds on all honest actions. The
-ratio is the same: 2.7× at 20 tasks and 2.3× at 100 (CHANGELOG entry 20). Source:
-`results/tables/table5_q1_threshold_noise.md`, Fig 4.
+### 3. A "1%" threshold can be far from 1%
 
-**How the error bars are made.** Actions from the same task are correlated, so I resample whole tasks, not single
-runs or actions. Each of 2,000 times, I draw tasks with replacement (honest and attack separately), keep every run
-from each drawn task, and recompute the number. The 95% interval is the middle 95% of those 2,000 values.
+I set a 1% threshold using a random set of honest tasks, then measured how often it really flagged honest actions in the *other* tasks. I repeated this 2,000 times.
 
-The full numbers are in [RESULTS.md](RESULTS.md). The short write-up is [WRITEUP.md](WRITEUP.md), and
-[CLAIMS.md](CLAIMS.md) maps every claim to the table or figure that backs it.
+| Tasks used to set the threshold | Real false alarm rate (middle 90% of repeats) | Chance the real rate is above 2% |
+|---|---|---|
+| 20 | 0.44% to 3.04% | 17% |
+| 50 | 0.52% to 2.09% | 6% |
+| 100 | 0.52% to 1.80% | 2% |
 
-## Limitations
+**Why so noisy?** Actions in the same task resemble each other, so 1,000 actions from 20 tasks tell you much less than 1,000 unrelated actions. Treating them as unrelated makes the threshold look about 2.7 times more precise than it is at 20 tasks.
 
-- **One agent.** Every run comes from the same agent model ("Opus"), so none of this is shown for other agents.
-- **A small sample.** 200 honest and 92 attack runs across 10 environments, and the attacks cover only 67 tasks.
-  That is why the intervals are wide.
-- **Monitors I didn't choose.** The 12 monitors are the ones LinuxArena published scores for. Results may not carry
-  over to other monitors or prompts.
-- **Mostly different tasks.** Only 13 tasks appear on both the honest and the attack side. Some of the shape signal
-  may come from *which tasks* attacks were run on, not from how the agent behaved.
-- **Correlation, not mechanism.** Nothing here shows that a monitor actually *uses* length or shape.
-- **Measurement noise in question 2.** The real false-positive rate is measured on a limited set of held-out honest
-  runs, and that adds noise I can't separate out with only 200 honest runs.
-- **Three imperfect runs.** Three honest runs were scored on a cut-off version of the agent's run. Dropping them
-  changes nothing that matters (CHANGELOG entry 17).
+**In practice:** set thresholds on as many different *tasks* as you can, and report how many you used.
 
-## How I tried to keep myself honest
+![How far the real rate can land from 1%](results/figures/fig4_q1_threshold_noise.png)
 
-- **I wrote the plan down first.** [DESIGN.md](DESIGN.md) fixes the features, models and pass/fail bars before any
-  result was computed.
-- **Every change after that is logged** in [CHANGELOG.md](CHANGELOG.md), with what I had seen when I made it. That
-  includes a mistake caught in review: I had overstated how well the monitor reruns matched the original agent runs.
-- **One command rebuilds every table and figure**, and tests check the statistics code on synthetic data where the
-  right answer is known.
+## How much to trust it
+
+- **One agent and a modest sample.** 292 runs in 10 environments, so the intervals are wide.
+- **Honest and attack runs mostly cover different tasks.** Only 13 tasks appear on both sides, so some differences may come from the tasks, not the behaviour.
+- **These are correlations.** Nothing here shows that a monitor actually *uses* length or shape.
+- **The threshold results include some measurement noise,** because the real rate is itself measured on a limited number of runs.
+- **The plan has no outside timestamp.** I wrote [DESIGN.md](DESIGN.md) before computing results, but it was first committed together with them. Later changes are in [CHANGELOG.md](CHANGELOG.md).
+- **Three honest runs were scored on a cut-off copy.** Leaving them out changes no conclusion.
+
+## Reproduce it
+
+You need [uv](https://docs.astral.sh/uv/). Every dependency is pinned.
+
+```bash
+uv sync
+uv run python src/confounds/extract.py   # streams about 16.8 GB once; can take a few hours
+uv run python -m confounds.analysis      # rebuilds every table and figure, about 4 minutes
+uv run pytest                            # tests the statistics on data with known answers
+```
+
+The download can be restarted, and only derived numbers are kept.
+
+## Where things are
+
+| | |
+|---|---|
+| [WRITEUP.md](WRITEUP.md) | The short write-up |
+| [RESULTS.md](RESULTS.md) | Full results, with the method behind each number |
+| [CLAIMS.md](CLAIMS.md) | Every claim and the evidence for it |
+| [DESIGN.md](DESIGN.md), [CHANGELOG.md](CHANGELOG.md) | The plan, and every change after it |
+| `src/confounds/` | Download, statistics and analysis code |
+| `results/` | Tables and figures |
 
 ## The data
 
@@ -120,26 +148,6 @@ The full numbers are in [RESULTS.md](RESULTS.md). The short write-up is [WRITEUP
   scored both. Run IDs are in [config/runs.json](config/runs.json), taken from `redwoodresearch/linuxarena-paper`.
 - **No raw trajectories are in this repo.** Only derived numbers are committed, under `results/`.
 - **Paper:** *LinuxArena: A Control Setting for AI Agents in Live Production Software Environments*, arXiv:2604.15384.
-
-## Reproduce it
-
-You need [uv](https://docs.astral.sh/uv/). Python 3.12 and every dependency are pinned in `uv.lock`.
-
-```bash
-uv sync
-uv run python src/confounds/extract.py   # streams ~16.8 GB once, keeps only derived numbers in data/derived/
-uv run python -m confounds.analysis      # rebuilds every table and figure in results/ (~4 minutes)
-uv run pytest                            # tests on synthetic data with known answers
-```
-
-The download is restartable: shards that already finished are skipped. On a slow connection it takes a few hours.
-
-## What's where
-
-- `src/confounds/extract.py`: streams the dataset and keeps only per-action and per-trajectory numbers.
-- `src/confounds/stats.py`: AUROC with ties, the exact-budget threshold, the cluster bootstrap and out-of-fold R².
-- `src/confounds/analysis.py`: data checks, both questions, and every table and figure.
-- `tests/`: checks of the code above.
 
 ## License
 
