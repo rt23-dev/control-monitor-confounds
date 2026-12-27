@@ -13,16 +13,19 @@ import markdown
 
 HERE = Path(__file__).resolve().parent
 REPO = "https://github.com/rt23-dev/control-monitor-confounds/blob/main/"
-CSS = """@page{size:A4;margin:20mm 19mm}body{font:10.5pt/1.5 Georgia,serif;color:#1a1a19}h1,h2,h3,th{font-family:Arial,sans-serif}
-h1{font-size:20pt;line-height:1.2;margin:0 0 8pt}h2{font-size:14pt;margin:20pt 0 6pt}h3{font-size:11.5pt;margin:14pt 0 4pt}
-h1,h2,h3{break-after:avoid}img{display:block;max-width:100%;max-height:92mm;margin:8pt auto 2pt}p:has(>img){break-after:avoid;break-inside:avoid}
-table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:8pt 0;break-inside:avoid}td,th{border-bottom:.5pt solid #ccc;padding:4pt 6pt;text-align:left;vertical-align:top}
-blockquote{margin:8pt 0;padding:2pt 12pt;border-left:2pt solid #2a78d6}a{color:#1c5cab;text-decoration:none}li{margin:2pt 0}p,li{orphans:3;widows:3}"""
+CSS = """@page{size:A4;margin:22mm 24mm}body{font:10.5pt/1.45 Cambria,Georgia,serif;color:#111}
+h1{font-size:18pt;line-height:1.25;text-align:center;margin:0 0 8pt}h1+p{text-align:center;margin:0 0 6pt}h1+p+p{font-size:9pt;color:#444;margin:0 12mm 12pt}
+h2{font-size:13pt;margin:16pt 0 5pt}h3{font-size:11pt;margin:12pt 0 4pt}h1,h2,h3{break-after:avoid}p{margin:0 0 7pt;hyphens:auto}p,li{orphans:3;widows:3}
+img{display:block;max-width:92%;max-height:82mm;margin:8pt auto 2pt}p:has(>img){break-after:avoid;break-inside:avoid}p.caption{font-size:9pt;color:#333}
+table{border-collapse:collapse;width:100%;font-size:9pt;margin:8pt 0 5pt;border-top:1pt solid #111;border-bottom:1pt solid #111;break-inside:avoid;break-after:avoid}
+th{border-bottom:.6pt solid #111}td:first-child{white-space:nowrap}td,th{padding:2.5pt 6pt;text-align:left;vertical-align:bottom}blockquote{margin:7pt 0;padding:0 12mm}a{color:#1c4f91;text-decoration:none}"""
 
 md = (HERE / "PAPER.md").read_text(encoding="utf-8").replace("](../", f"]({REPO}")
 body = markdown.markdown(md, extensions=["tables", "sane_lists"])
+for kind in ("Figure", "Table"):
+    body = body.replace(f"<p><em>{kind} ", f"<p class=caption><em>{kind} ")
 page = f"<!doctype html><html lang=en><meta charset=utf-8><base href='{HERE.as_uri()}/'>"
-page += f"<title>What an AI monitor's alarm depends on, besides the agent</title><style>{CSS}</style>{body}</html>"
+page += f"<title>Threshold calibration and harness artifacts in AI control monitors</title><style>{CSS}</style>{body}</html>"
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     src = Path(tmp) / "paper.html"
     src.write_text(page, encoding="utf-8")
