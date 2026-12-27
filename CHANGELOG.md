@@ -123,3 +123,8 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
 30. Correction: DESIGN.md says its SHA-256 would be recorded here at the start of Phase 2. It never was, so nothing here
     proves the plan was unchanged before the results. README now says this.
 31. Added per-action monitor scores (`results/inputs/`) so that entry 27 can be rerun without the 16.8 GB download.
+32. Paper rewritten in LaTeX after an AI review of its clarity. Added exploratory checks (`src/confounds/paper_checks.py`).
+    They weakened one statement: small calibration sets mostly swap monitors that are already close, so the earlier
+    text implying that rankings in general may not hold up was too strong.
+33. Noted that GPT-OSS-120B has scores for 199 of the 200 honest tasks, and that the task counts tried in the simulation
+    are about 12% apart. No result changed.

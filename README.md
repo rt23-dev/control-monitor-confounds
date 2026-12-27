@@ -1,6 +1,6 @@
 # How far can you trust an AI monitor's score?
 
-**Short on time?** [One paper](paper/PAPER.md) ([PDF](paper/paper.pdf)) covers this project and its companion, [monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
+**Short on time?** [One paper](paper/paper.pdf) covers this project and its companion, [monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
 
 I checked published test results for 12 AI safety monitors. This project uses public data only and makes no AI model calls.
 
@@ -207,7 +207,7 @@ The download can be restarted, and only derived numbers are kept.
 
 | | |
 |---|---|
-| [paper/PAPER.md](paper/PAPER.md) | One paper covering both projects |
+| [paper/paper.pdf](paper/paper.pdf) | One paper covering both projects ([LaTeX source](paper/paper.tex)) |
 | [WRITEUP.md](WRITEUP.md) | A more technical write-up of sections 1 to 3 |
 | [RESULTS.md](RESULTS.md) | Full results, with the method behind each number |
 | [CLAIMS.md](CLAIMS.md) | Every claim and the evidence for it |

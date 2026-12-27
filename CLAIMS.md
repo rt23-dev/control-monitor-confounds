@@ -53,6 +53,9 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 | R18 | Second dataset, 1% target: safe rule gives 81 tasks and 1.2% risk; theory 46 against 43 needed | `table7_rule_second_dataset.csv`, `calibration_verdict.json` | Ran 2026-12-27 (planned in CALIBRATION_PLAN.md) |
 | R19 | A 20-task pilot puts GPT-5.4's inflation below half its full value in 88% of draws | `table6c_pilot_estimates.csv` | Ran 2026-12-27 (exploratory) |
 | R20 | Random forest on shape features: mean AUROC 0.69 over 10 splits (0.65-0.72) | `results/shape_checks.json` | Ran 2026-12-27 (exploratory) |
+| R21 | Tasks needed is unrelated to AUROC across the 12 monitors (rank correlation -0.02) | `results/paper_checks.json` | Ran 2026-12-27 (exploratory) |
+| R22 | With thresholds set on the same 20 tasks, 6% of monitor pairs swap order on average; GPT-5.4 and Sonnet in 44% of draws | `results/paper_checks.json` | Ran 2026-12-27 (exploratory) |
+| R23 | The 10x rule meets the simulated requirement in 48 of 48 LinuxArena cases; highest risk 4.3% | `results/paper_checks.json` | Ran 2026-12-27 (exploratory, constant chosen on these data) |
 
 ## Not claimed
 - That any monitor *uses* shape (correlation only).

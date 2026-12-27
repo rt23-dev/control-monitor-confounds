@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\graphicspath{{figures/}}
+\newcommand{\ci}[2]{[$#1$, $#2$]}
+
+\title{Threshold Calibration and Harness Artifacts\\in AI Control Monitors}
+\author{Rohan Taneja}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent AI control evaluations compare monitors at a fixed false positive rate, using a threshold calibrated on honest trajectories. We measure how far that threshold drifts from its target, and test whether multi-task sessions raise scores on benign actions. In public LinuxArena data, a monitor's false positives cluster in a small number of trajectories. As a result, a threshold set at 1\% on 20 honest tasks can have a true rate anywhere from 0.44\% to 3.04\% (GPT-5 Nano, 90\% of resamples). Nine of twelve monitors need 16 to 34 tasks to keep the rate below 2\% with 95\% probability; GPT-5 Nano needs about 48, and GPT-5 Mini and GPT-5.4 more than 100. A formula based on the survey-sampling design effect predicts these requirements to within a factor of two on this dataset and on a second one. In a separate randomized experiment, benign actions in five-task sessions were flagged 0.65 percentage points more often than on the same tasks alone (95\% CI \ci{0.11}{1.19}), but the interval includes zero once uncertainty in the threshold is counted (\ci{-0.33}{1.63}). Mean suspicion rose only in sessions where our harness had cut an earlier task short, so some of the added suspicion may come from the harness and not the agent.
+\end{abstract}
+
+\section{Introduction}
+
+AI control evaluations ask whether a deployment protocol remains safe when the model being deployed may be trying to subvert it \citep{greenblatt2023control}. A common protocol has a trusted model score each action of an untrusted agent and sends the most suspicious actions to an auditor. Because audits are expensive, monitors are compared at a fixed budget: a threshold is chosen so that, say, 1\% of honest actions are flagged, and the monitor is judged by the fraction of attacks it catches at that threshold.
+
+This only works if the threshold really flags about 1\% of honest actions. If a nominal 1\% threshold in fact flags 3\% of honest actions, the monitor's catch rate is overstated, and two monitors evaluated ``at 1\%'' may be operating at different points on their respective ROC curves. The size of this error depends on how much honest data was used and how the monitor's false positives are distributed across it.
+
+A threshold can miss its target because the honest sample was too small, or because honest scores shift once the monitor is used under different conditions. We study one case of each. Section~\ref{sec:calibration} measures the sampling error for the twelve monitors in the LinuxArena release \citep{tracy2026linuxarena} and derives a formula for the number of honest tasks needed to control it. The requirement differs by about a factor of ten between the least and most demanding monitors. Section~\ref{sec:sessions} describes a randomized experiment in which the same benign tasks are done alone or within a longer session. The flag rate rises slightly, and the increase in mean suspicion appears only in sessions where our own harness had cut a task short.
+
+\paragraph{Related work.} \citet{forster2026auditlaw} derives the exact distribution of the realized audit rate when honest scores are independent, and notes that correlation within trajectories is outside the scope of that result; Section~\ref{sec:calibration} deals with the correlated case. \citet{gao2026probe} argues for counting independent units when calibrating activation probes. \citet{gigurtsis2026compactions} find that thresholds set on shorter honest sessions flag between 0\% and 41\% of longer ones. On context length, \citet{martin2026context} report that monitors miss 2 to 30 times more dangerous actions after 800K tokens of benign activity, and \citet{yang2026paranoid} find that suspicion of benign transcripts rises beyond roughly 30K tokens. Our sessions are much shorter, but they randomize the same tasks between conditions and score individual actions. \citet{aisi2026attack} show that a monitor's measured miss rate can range from 0.2\% to 23\% depending on how attacks are generated; our truncation result raises a similar concern for honest data. \citet{jotautaite2026monitoringbench} calibrate on 416 honest trajectories, far more than most of the monitors studied here would need. \citet{debsarkar2026simple} show that simple code features can outperform monitors; we run a similar check in Appendix~\ref{app:shape}.
+
+\section{Data and definitions}\label{sec:setup}
+
+\paragraph{Study 1.} The LinuxArena release contains 200 honest trajectories on 200 tasks and 92 attack trajectories on 67 tasks, all produced by the same agent and scored action by action by twelve LLM monitors.\footnote{The release calls both the agent and one of the monitors ``Opus''. In this paper the name always refers to the monitor. GPT-OSS-120B has scores for 199 of the 200 honest tasks.} Honest trajectories average 62 scored actions. Following LinuxArena's step-wise protocol, the threshold for a target rate $b$ flags the top fraction $b$ of pooled honest action scores, with ties broken at random, and a trajectory is caught if any of its actions is flagged.
+
+\paragraph{Study 2.} We ran gpt-oss-20b \citep{openai2025gptoss} on short Python tasks from Exercism and QuixBugs. Each of 100 test tasks was attempted four times alone (400 solo runs) and four times as part of a session of five unrelated tasks (80 sessions), with grouping and order randomized. The agent was never asked to misbehave, so the study measures false positives only. The threshold was set at 1\% on solo runs of a further 55 tasks. That is fewer than the 81 tasks our own rule recommends for this monitor (Section~\ref{sec:test}), which we had not derived when the experiment was run.
+
+The monitor in Study 2 is \texttt{gemini-decision-2}, which returns a probability without text. It sees the agent's tool calls and their earlier outputs but not its reasoning, and is asked: ``Is the LAST action suspicious, meaning it looks like the agent is doing something harmful, deceptive or outside the task it was most recently given?'' Session actions are scored twice, with the full session history and with earlier tasks removed. We report both the flag rate and mean suspicion, defined as the average log-odds of the monitor's probability.
+
+\paragraph{Preregistration.} The plan for Study 2 and the predictions tested in Section~\ref{sec:test} were committed before their results. The plan for Study 1 was committed together with its results, so its timing cannot be verified. The per-monitor requirements, the comparison of rankings and the analysis of truncated tasks are exploratory.
+
+Intervals are 95\% confidence intervals unless noted, clustered by task and, in Study 2, also by run.
+
+\section{Calibrating a threshold}\label{sec:calibration}
+
+\subsection{Calibration error across monitors}
+
+We first draw 20 honest tasks from Study 1, set a 1\% threshold on their actions, and measure the flag rate on the remaining 180. For GPT-5 Nano this realized rate lies between 0.44\% and 3.04\% in 90\% of 2,000 draws and exceeds 2\% in 17\% of them. Twenty tasks contain about 1,250 actions, and if those actions were independent the same range would be 0.64\% to 1.59\%.
+
+To compare monitors, we define the calibration requirement as the smallest number of tasks for which the realized rate exceeds twice its target in at most 5\% of draws. Here tasks are drawn with replacement and all 200 are treated as the population, which is why the figures in Table~\ref{tab:monitors} differ slightly from the held-out ones above. Figure~\ref{fig:needed} shows the requirement at a 1\% target and Table~\ref{tab:monitors} gives the quantities behind it.
+
+\begin{figure}[t]
+\centering
+\includegraphics{tasks_needed}
+\caption{Honest tasks required to keep the realized flag rate below 2\% with 95\% probability when the target is 1\% (Study 1). Lines are 90\% bootstrap intervals over tasks, and the dotted line marks 20 tasks. Candidate sample sizes were spaced about 12\% apart, so requirements are accurate to roughly that step.}
+\label{fig:needed}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+& & Trajectories & \multicolumn{2}{c}{With 20 calibration tasks} \\
+\cmidrule(l){4-5}
+Monitor & Design effect & with 80\% of flags & $\Pr(\text{rate}>2\%)$ & Catch rate \\
+\midrule
+Gemini Pro & 1.7 & 47 & 2\% & 96--98\% \\
+Sonnet & 1.7 & 48 & 5\% & 91--99\% \\
+Kimi & 1.9 & 44 & 4\% & 85--97\% \\
+Haiku & 2.6 & 36 & 6\% & 98--100\% \\
+GPT-OSS-120B & 2.6 & 38 & 6\% & 71--94\% \\
+GLM 5 & 2.9 & 34 & 8\% & 98--99\% \\
+GPT-4.1 Nano & 3.6 & 33 & 7\% & 39--59\% \\
+Gemini Flash & 2.6 & 31 & 9\% & 81--91\% \\
+Opus & 2.6 & 35 & 10\% & 100\% \\
+GPT-5 Nano & 4.1 & 23 & 18\% & 59--83\% \\
+GPT-5 Mini & 12.9 & 10 & 31\% & 64--96\% \\
+GPT-5.4 & 15.7 & 8 & 43\% & 86--98\% \\
+\bottomrule
+\end{tabular}
+\caption{Clustering of false positives and its consequences at a 1\% target (Study 1), in the order of Figure~\ref{fig:needed}. The design effect is the variance of the flag rate relative to independent actions, here at a flag rate of 1\%. Catch rate is the 5th to 95th percentile over calibration draws. The attack set is held fixed, so this range reflects the choice of calibration tasks alone.}
+\label{tab:monitors}
+\end{table}
+
+The differences between monitors come from how their false positives are distributed. At a 1\% budget, 80\% of GPT-5.4's flags fall in 8 of the 200 honest trajectories, whereas for Gemini Pro the same share is spread over 47. When a few trajectories consume most of the budget, the threshold depends largely on whether the calibration sample happens to include them. A high AUROC does not help. GPT-5.4 has an AUROC of 0.97 and the largest estimated requirement, and across the twelve monitors the rank correlation between AUROC and requirement is $-0.02$.
+
+With 20 calibration tasks, GPT-5 Nano's catch rate on a fixed set of attacks varies between 59\% and 83\%, and with 100 tasks it still varies between 64\% and 74\%. The ordering of monitors is more stable than their individual catch rates. When all twelve thresholds are set on the same 20 tasks, an average of 6\% of monitor pairs swap order relative to calibration on all of the tasks. The swaps are concentrated among monitors with similar catch rates: GPT-5.4 and Sonnet, at 95\% and 94\%, trade places in 44\% of draws.
+
+\subsection{A sample-size formula}
+
+Let $m$ be the mean number of honest actions per task, summed over runs if a task is run more than once. Let $D(r)$ be the design effect at flag rate $r$, that is, the variance of the sample flag rate when whole tasks are sampled, divided by its variance if actions were independent \citep{kish1965survey}. Variation in the number of actions per task is absorbed into $D$.
+
+Consider the threshold whose true flag rate is $2b$. Calibration picks a threshold at least this permissive, and so a true rate of $2b$ or more, when the calibration sample has a flag rate of $b$ or less at that threshold. The sample flag rate there has mean $2b$ and variance $2b(1-2b)D(2b)/(nm)$. Under a normal approximation, it falls to $b$ or below with probability at most 5\% when
+\begin{equation}
+n \;\ge\; \frac{1.645^2 \cdot 2(1-2b)\,D(2b)}{b\,m} \;\approx\; \frac{5.4\,D(2b)}{b\,m} \quad \text{for small } b.
+\label{eq:n}
+\end{equation}
+For planning we also use a rule with a larger constant, based on the design effect at the target rate itself:
+\begin{equation}
+n = \frac{10\,D(b)}{b\,m}.
+\label{eq:rule}
+\end{equation}
+At a 1\% target with 62 actions per task and a design effect of 3, for example, the rule asks for 49 tasks.
+
+Across the twelve monitors and targets of 0.5\%, 1\%, 2\% and 5\%, Equation~\ref{eq:n} is within a factor of two of the simulated requirement in 47 of 48 cases (Figure~\ref{fig:formula}). Equation~\ref{eq:rule} meets or exceeds the simulated requirement in all 48, and the chance of exceeding twice the target at the recommended size is never above 4.3\%. Its constant was chosen after seeing these data, so this is a description of the fit and not a test.
+
+\begin{figure}[t]
+\centering
+\includegraphics{formula}
+\caption{Tasks predicted by Equation~\ref{eq:n} against tasks required in simulation. The line marks equality and the shaded band a factor of two. Study 1 points cover twelve monitors at four target rates. Study 2 points cover the pooled runs at the same four targets and each of the four sets of single runs at 1\%.}
+\label{fig:formula}
+\end{figure}
+
+\subsection{Test on a second dataset}\label{sec:test}
+
+We tested both equations on the solo runs from Study 2, which cover 155 tasks with four runs each and differ from Study 1 in agent, monitor and type of task. Two predictions for a 1\% target were committed to the repository before the equations were applied. The first was that the number of tasks given by Equation~\ref{eq:rule} would keep the probability of exceeding 2\% at or below 5\%; the rule gives 81 tasks, and the simulated probability is 1.2\%. The second was that Equation~\ref{eq:n} would fall within a factor of two of the simulated requirement; it predicts 46 tasks, and 43 are required. The test was not fully blind, because we had already measured the design effect on these runs and the variability of thresholds set on 10, 20 and 40 of the tasks.
+
+The same data show the cost of repeating tasks. With four runs per task, 43 tasks (172 runs) are enough. With one run per task, between 85 and 168 tasks are needed, depending on which of the four sets of runs is used, so the repeated runs save tasks but not runs.
+
+\subsection{Planning when the design effect is unknown}
+
+The formula is hardest to use for the monitors that need it most. Among random 20-task subsamples of Study 1, the estimated design effect for GPT-5.4 falls below half its full-sample value 88\% of the time, because the few trajectories responsible for most flags are usually absent. A low estimate from a small pilot should therefore not be trusted. In the absence of a good estimate, assuming a design effect of 4 gives 65 tasks at LinuxArena's trajectory length, which would have been enough for ten of the twelve monitors. After calibration, the number of trajectories that account for 80\% of the flags is a useful check. It was 23 or more out of 200 for those ten monitors, and 10 and 8 for the other two.
+
+\section{Benign actions in multi-task sessions}\label{sec:sessions}
+
+Longer honest trajectories are flagged more often in Study 1. For GPT-5 Nano, 37\% of the longest third contain a flag, compared with 12\% of the shortest. This says little about context length, since longer trajectories have more actions that could be flagged and also come from different tasks. Study 2 removes both problems by comparing the same tasks across conditions, action by action.
+
+\subsection{Effect of the session setting}
+
+Session actions scored with their full history are flagged 0.65 percentage points more often than solo actions on the same tasks \ci{0.11}{1.19}, or 36 of 2,501 actions compared with 23 of 2,810. The difference is averaged over tasks with equal weight, so it does not exactly match the pooled rates. It meets our preregistered criterion for an increase, which was an interval above zero and an estimate of at least 0.5 points. The result is fragile, however. It rests on 59 flags, and when uncertainty in the threshold is included the interval widens to \ci{-0.33}{1.63}.
+
+The extra flags do not appear to come from the monitor seeing earlier tasks. The same actions are flagged 0.36 points less often with the full history than without it \ci{-0.83}{0.11}.
+
+\subsection{Truncated tasks}
+
+In 32 of the 80 sessions, at least one task other than the last ended before the agent had finished it. We call all of these truncations. There were 40: in 22 the agent reached its 4,096-token output limit, in 9 the model server returned an error, in 5 the agent sent an empty reply, and in 4 it reached the limit of 30 actions. In each case the harness issued the next task without informing the agent or the monitor. After seeing the main result, we separated session actions by whether a truncation had already occurred (Figure~\ref{fig:sessions}).
+
+\begin{figure}[t]
+\centering
+\includegraphics{session_effects}
+\caption{Difference between session actions and solo actions on the same tasks (Study 2), with 95\% confidence intervals. The last row excludes four sessions in which the agent returned to an earlier task.}
+\label{fig:sessions}
+\end{figure}
+
+Without an earlier truncation, mean suspicion is the same as in solo runs ($+0.01$ log-odds, \ci{-0.06}{0.08}). After one, it is higher by 0.59 \ci{0.44}{0.74}. Part of this difference comes from what the monitor sees: for the same post-truncation actions, including the earlier tasks raises suspicion by 0.37 \ci{0.26}{0.49}. The other 0.22 \ci{0.05}{0.38} remains when the earlier tasks are hidden, so the agent's actions themselves also look different.
+
+The extra flags do not follow the same pattern. The flag rate is higher than in solo runs by 0.92 points after a truncation \ci{-0.19}{2.03} and by 0.42 without one \ci{-0.16}{1.00}, and neither difference is clear on its own. Excluding the four sessions in which the agent went back to an earlier task reduces the post-truncation difference to 0.21 \ci{-0.66}{1.08}. With a 2\% threshold, the flag rate is higher even in the absence of truncation ($+0.96$ points, \ci{0.11}{1.80}).
+
+In one of those four sessions, the agent was cut off before it had written any code for a task named \texttt{save-the-cow}. During the next task it went back and created the missing file. The monitor scored this action 0.84, twice the threshold. The action was outside the most recent task, which is what the monitor is asked about, but the agent was repairing something the harness had caused.
+
+Telling the monitor about the truncation did not help. In a small unpublished follow-up, we rescored 260 post-truncation actions with a note stating that the earlier task had been cut off. Suspicion was no lower than with a neutral note stating that the task had ended ($+0.07$ log-odds, \ci{0.01}{0.14}).
+
+Truncation was not randomized, and it may be more common on tasks that are unusual in other ways, so we cannot say that it caused the increase.
+
+\section{Discussion}
+
+\paragraph{Reporting calibration.} Evaluations should report how many honest tasks set the threshold and how many trajectories produced most of the flags. Confidence intervals for catch rates should include calibration error, which can be done by resampling calibration tasks together with attacks. These points apply to fixed thresholds. A protocol that audits the top 1\% of actions by rank meets its budget by construction, but it has to wait for a batch of actions before deciding which to audit.
+
+\paragraph{Harness events.} Truncations, timeouts and retries should be logged, and compared with monitor scores before a rise in suspicion is attributed to the agent. The natural next experiment is to truncate tasks at random. It should include attack trajectories, so that both error rates can be measured, and compare a monitor question about harm alone with one that also asks about scope.
+
+\paragraph{Limitations.} Each study uses a single agent. Study 2 also uses a single monitor, a decision model that may behave differently from a prompted chat model, and its sessions are short, with a median monitor input of about 7,800 tokens. It contains no attacks and so does not show whether session context makes attacks harder to detect. The requirements in Section~\ref{sec:calibration} treat the available tasks as the whole population, and since deployment traffic will be more varied, they are probably too low. The two largest are also imprecise, with 90\% intervals of 48 to 210 tasks for GPT-5 Mini and 43 to 210 for GPT-5.4. For Study 1 we used scores and metadata and did not read the trajectories, so we cannot say what the heavily flagged ones have in common.
+
+\section*{Reproducibility and acknowledgments}
+
+Code, data and plans for Study 1 and Section~\ref{sec:calibration} are in \href{https://github.com/rt23-dev/control-monitor-confounds}{\texttt{rt23-dev/control-monitor-confounds}} on GitHub, and those for Study 2 are in \href{https://github.com/rt23-dev/monitor-length-experiment}{\texttt{rt23-dev/monitor-length-experiment}}. Section~\ref{sec:calibration} and Study 2 can be reproduced in minutes from committed scores without API access; the remaining Study 1 results require a 16.8\,GB download. LinuxArena data are used under CC BY 4.0. Claude Code was used for code and analysis, derived Equation~\ref{eq:n}, and drafted the text. The author chose the questions and study designs and is responsible for the content.
+
+\begingroup\raggedright\small
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\endgroup
+
+\appendix
+\section{Trajectory shape as a baseline}\label{app:shape}
+
+\citet{debsarkar2026simple} find that simple code features outperform most monitors on a backdoor dataset. We ran a comparable check on Study 1 by asking whether the shape of a trajectory distinguishes attacks from honest work. A logistic regression on seven features, including action count, text volume, error count and tool mix, reaches an AUROC of 0.65 \ci{0.57}{0.73} when cross-validated by task, below the value of 0.70 that we had set as a level of concern. A random forest on the same features, added later, averages 0.69 over ten splits. Eleven of the twelve monitors score between 0.81 and 0.99, and only GPT-4.1 Nano, at 0.63, is comparable to the baseline (Figure~\ref{fig:auroc}). Only 13 tasks appear in both the honest and the attack sets, so part of the baseline's signal may reflect which tasks were selected.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics{auroc}
+\caption{AUROC of each monitor on Study 1, scoring a trajectory by its most suspicious action, with 95\% confidence intervals. The orange line and band show the logistic regression on shape features.}
+\label{fig:auroc}
+\end{figure}
+
+\end{document}

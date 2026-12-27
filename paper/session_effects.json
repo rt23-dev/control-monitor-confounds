@@ -1,0 +1,57 @@
+{
+ "source": "monitor-length-experiment results/main.json and results/review_checks.json, commit b3ab05f",
+ "rows": [
+  {
+   "group": "All session actions",
+   "log_odds": {
+    "estimate": 0.15043926735674784,
+    "low": 0.07026872551049129,
+    "high": 0.2306098092030044
+   },
+   "flag_rate": {
+    "estimate": 0.006503535117405451,
+    "low": 0.0010913025072461554,
+    "high": 0.011915767727564747
+   }
+  },
+  {
+   "group": "No earlier truncation",
+   "log_odds": {
+    "estimate": 0.011684537011033669,
+    "low": -0.060068852709140336,
+    "high": 0.08343792673120767
+   },
+   "flag_rate": {
+    "estimate": 0.004183334795200361,
+    "low": -0.0016094981730437564,
+    "high": 0.009976167763444479
+   }
+  },
+  {
+   "group": "After a truncation",
+   "log_odds": {
+    "estimate": 0.5897685898022713,
+    "low": 0.43526759960266265,
+    "high": 0.7442695800018799
+   },
+   "flag_rate": {
+    "estimate": 0.009178066654696709,
+    "low": -0.0019246145970814813,
+    "high": 0.020280747906474897
+   }
+  },
+  {
+   "group": "After a truncation, excluding\nsessions that returned",
+   "log_odds": {
+    "estimate": 0.5035746078078205,
+    "low": 0.3663965823778335,
+    "high": 0.6407526332378075
+   },
+   "flag_rate": {
+    "estimate": 0.002075237304124145,
+    "low": -0.006628443579898682,
+    "high": 0.010778918188146972
+   }
+  }
+ ]
+}

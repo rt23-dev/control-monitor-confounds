@@ -1,0 +1,108 @@
+{
+ "note": "Exploratory. Added while revising the paper.",
+ "honest_tasks_per_monitor": {
+  "GLM 5": 200,
+  "GPT-4.1 Nano": 200,
+  "GPT-5 Mini": 200,
+  "GPT-5 Nano": 200,
+  "GPT-5.4": 200,
+  "GPT-OSS-120B": 199,
+  "Gemini Flash": 200,
+  "Gemini Pro": 200,
+  "Haiku": 200,
+  "Kimi": 200,
+  "Opus": 200,
+  "Sonnet": 200
+ },
+ "spearman_tasks_needed_vs_auroc": -0.017828739558016733,
+ "rule_at_least_requirement": 48,
+ "rule_cases": 48,
+ "rule_max_risk": 0.0425,
+ "rule_at_least_theory": 44,
+ "order_changes": {
+  "20": {
+   "mean_share_of_pairs_reversed": 0.0641590909090909,
+   "pairs": 66,
+   "pairs_reversed_in_at_least_10pct": 12,
+   "most_often_reversed": [
+    [
+     "GPT-5 Mini",
+     "Gemini Flash",
+     0.604,
+     0.8655009451795841,
+     0.8773572235527128
+    ],
+    [
+     "GPT-OSS-120B",
+     "Gemini Flash",
+     0.5785,
+     0.8664232336956522,
+     0.8773572235527128
+    ],
+    [
+     "GPT-5 Mini",
+     "GPT-OSS-120B",
+     0.552,
+     0.8655009451795841,
+     0.8664232336956522
+    ],
+    [
+     "GPT-5.4",
+     "Sonnet",
+     0.4365,
+     0.9522307498167659,
+     0.9395583797201745
+    ],
+    [
+     "GPT-5.4",
+     "Gemini Pro",
+     0.3435,
+     0.9522307498167659,
+     0.9644492753623188
+    ]
+   ]
+  },
+  "100": {
+   "mean_share_of_pairs_reversed": 0.03907575757575756,
+   "pairs": 66,
+   "pairs_reversed_in_at_least_10pct": 8,
+   "most_often_reversed": [
+    [
+     "GPT-5 Mini",
+     "GPT-OSS-120B",
+     0.5155,
+     0.8655009451795841,
+     0.8664232336956522
+    ],
+    [
+     "GPT-5 Mini",
+     "Gemini Flash",
+     0.494,
+     0.8655009451795841,
+     0.8773572235527128
+    ],
+    [
+     "GPT-OSS-120B",
+     "Gemini Flash",
+     0.4535,
+     0.8664232336956522,
+     0.8773572235527128
+    ],
+    [
+     "GPT-5.4",
+     "Sonnet",
+     0.326,
+     0.9522307498167659,
+     0.9395583797201745
+    ],
+    [
+     "GPT-5.4",
+     "Gemini Pro",
+     0.2265,
+     0.9522307498167659,
+     0.9644492753623188
+    ]
+   ]
+  }
+ }
+}
