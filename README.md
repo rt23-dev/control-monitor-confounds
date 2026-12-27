@@ -4,7 +4,7 @@
 
 I checked published test results for 12 AI safety monitors. This project uses public data only and makes no AI model calls.
 
-*The idea and the method are mine. I used Claude Code to help write the code, the analysis and the documents, and I reviewed everything it produced. Claude Code also worked out the formula in section 4.*
+*The idea and the method are mine. I used Claude Code to help write the code and the analysis, and I reviewed everything it produced. 
 
 ## Why this matters
 
