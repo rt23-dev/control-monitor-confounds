@@ -8,8 +8,11 @@ Runs from the small score files in results/inputs/, so it needs no large downloa
 from __future__ import annotations
 
 import json
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # the work is split across processes instead
 
 import matplotlib
 
@@ -145,23 +148,26 @@ def one_monitor(job):
     return row
 
 
+def spread(work, jobs):
+    with ProcessPoolExecutor(min(6, max(1, (os.cpu_count() or 2) - 2))) as ex:
+        return list(ex.map(work, jobs))
+
+
 def per_monitor(D):
-    jobs = [(m, H, A, i) for i, (m, (H, A)) in enumerate(D.items())]
-    with ProcessPoolExecutor(4) as ex:
-        rows = list(ex.map(one_monitor, jobs))
+    rows = spread(one_monitor, [(m, H, A, i) for i, (m, (H, A)) in enumerate(D.items())])
     return pd.DataFrame(rows).sort_values(["tasks_needed", "inflation"]).reset_index(drop=True)
 
 
-def rule_check(name, H, rng, budgets=BUDGETS):
-    rows = []
-    for b in budgets:
-        need, th, safe = tasks_needed(H, b, rng), theory_tasks(H, b), int(np.ceil(safe_tasks(H, b)))
-        rows.append({
-            "data": name, "budget": b, "actions_per_task": H.sum(1).mean(), "inflation": inflation(H, b),
-            "tasks_needed": need, "theory": th, "theory_over_needed": th / need if need else np.nan,
-            "safe_rule": safe, "risk_at_safe_rule": risk(H, safe, b, rng),
-        })  # fmt: skip
-    return rows
+def rule_check(job):
+    """One row of table 6b or 7: the rule against simulation, for one score matrix and one target rate."""
+    name, H, b, seed = job
+    rng = np.random.default_rng([SEED, *seed])
+    need, th, safe = tasks_needed(H, b, rng), theory_tasks(H, b), int(np.ceil(safe_tasks(H, b)))
+    return {
+        "data": name, "budget": b, "actions_per_task": H.sum(1).mean(), "inflation": inflation(H, b),
+        "tasks_needed": need, "theory": th, "theory_over_needed": th / need if need else np.nan,
+        "safe_rule": safe, "risk_at_safe_rule": risk(H, safe, b, rng),
+    }  # fmt: skip
 
 
 def pilots(D, rng, sizes=(20, 50), reps=1000):
@@ -224,32 +230,38 @@ def save(df, name):
     print(f"\n{name}\n{df.to_string(index=False)}")
 
 
-def main():
-    if "--export" in sys.argv:
-        return export_linuxarena()
+def first_dataset():
     D = linuxarena()
     P = per_monitor(D)
     save(P, "table6_tasks_needed")
     fig5(P)
-    rng = np.random.default_rng(SEED + 1)
-    save(pd.DataFrame([r for m, (H, _) in D.items() for r in rule_check(m, H, rng)]), "table6b_rule_linuxarena")
+    jobs = [(m, H, b, (100 + i, j)) for i, (m, (H, _)) in enumerate(D.items()) for j, b in enumerate(BUDGETS)]
+    save(pd.DataFrame(spread(rule_check, jobs)), "table6b_rule_linuxarena")
     save(pilots(D, np.random.default_rng(SEED + 2)), "table6c_pilot_estimates")
-    if "--first-dataset-only" in sys.argv:
-        return None
-    rng = np.random.default_rng(SEED + 3)
+
+
+def second_dataset():
     full, reps = solo()
-    rows = rule_check("4 runs per task", full, rng)
-    for i, H in enumerate(reps, 1):
-        rows += rule_check(f"1 run per task (run {i})", H, rng, (0.01,))
-    S = pd.DataFrame(rows)
+    jobs = [("4 runs per task", full, b, (200, j)) for j, b in enumerate(BUDGETS)]
+    jobs += [(f"1 run per task (run {i})", H, 0.01, (201, i)) for i, H in enumerate(reps, 1)]
+    S = pd.DataFrame(spread(rule_check, jobs))
     save(S, "table7_rule_second_dataset")
-    p = S.iloc[1]
+    p = S[(S.data == "4 runs per task") & (S.budget == 0.01)].iloc[0]
     verdict = {
         "P1_safe_rule_holds_at_1pct": bool(p.risk_at_safe_rule <= RISK),
         "P2_theory_within_factor_2_at_1pct": bool(0.5 <= p.theory_over_needed <= 2),
     }
     (RES / "calibration_verdict.json").write_text(json.dumps(verdict, indent=1) + "\n", encoding="utf-8")
     print(verdict)
+
+
+def main():
+    if "--export" in sys.argv:
+        return export_linuxarena()
+    if "--second-dataset-only" not in sys.argv:
+        first_dataset()
+    if "--first-dataset-only" not in sys.argv:
+        second_dataset()
 
 
 if __name__ == "__main__":
