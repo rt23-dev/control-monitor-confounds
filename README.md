@@ -1,8 +1,10 @@
 # How far can you trust an AI monitor's score?
 
+**Short on time?** [One paper](paper/PAPER.md) ([PDF](paper/paper.pdf)) covers this project and its companion, [monitor-length-experiment](https://github.com/rt23-dev/monitor-length-experiment).
+
 I checked published test results for 12 AI safety monitors. This project uses public data only and makes no AI model calls.
 
-*The idea and the method are mine. I used Claude Code to help write the code, the analysis and the documents, and I reviewed everything it produced.*
+*The idea and the method are mine. I used Claude Code to help write the code, the analysis and the documents, and I reviewed everything it produced. Claude Code also worked out the formula in section 4.*
 
 ## Why this matters
 
@@ -11,15 +13,16 @@ AI agents can now do real work on computers, such as changing code and running c
 Think of a smoke detector. Before relying on one, you'd want to know two things:
 
 - **Does it detect smoke, or something that often comes with it?** A monitor could look good in tests just because harmful runs happened to be shorter or wordier. It could then miss real sabotage that didn't fit the pattern.
-- **Does it go off as often as the label says?** Suppose an agent takes 10,000 harmless actions and the alarm is set to go off on 1% of them. That should mean about 100 false alarms. In my tests, a setting based on only 20 tasks usually gave a rate that works out to between 44 and 304. Too many, and people start ignoring the alarm. Too few can mean the alarm is not sensitive enough, so real problems slip past.
+- **Does it go off as often as the label says?** Suppose an agent takes 10,000 harmless actions and the alarm is set to go off on 1% of them. That should mean about 100 false alarms. For the monitor I looked at most closely, a setting based on only 20 tasks usually gave a rate that works out to between 44 and 304. Too many, and people start ignoring the alarm. Too few can mean the alarm is not sensitive enough, so real problems slip past.
 
 This project checks both, using published test results.
 
 ## Short answer
 
-1. **Most monitors are doing more than measuring length.** A simple detector that only counts things like actions and characters is weak at spotting sabotage. 11 of the 12 monitors do much better.
+1. **Most monitors are doing more than measuring length.** A simple detector that only counts things like actions and characters was weak at spotting sabotage in this data. 11 of the 12 monitors do much better.
 2. **Long runs get flagged more often, even when the agent is honest.** Much of that is expected: more actions mean more chances to be flagged. Whether monitors are also harsher on long runs is still an open question.
-3. **A "1% false alarm" threshold is unreliable if it is set on only 20 tasks.** The real false alarm rate was usually somewhere between 0.44% and 3.04%.
+3. **A "1% false alarm" threshold is unreliable if it is set on only 20 tasks.** For GPT-5 Nano, the real false alarm rate was usually somewhere between 0.44% and 3.04%.
+4. **Some monitors need far more tasks than others.** Nine of the 12 needed roughly 15 to 35 honest tasks. GPT-5 Mini and GPT-5.4 needed more than 100. A short formula predicts this, and it held up on a second dataset.
 
 ## The background
 
@@ -56,6 +59,8 @@ The scores below are AUROC. Take one random attack run and one random honest run
 
 Before computing results, I decided that shape would need to score at least 0.70 to be a real worry. It scored 0.65. Its range reaches 0.73, though, so I can't fully rule it out.
 
+**The type of detector matters too.** The planned one is a simple linear model. After an AI review of this repo, I also tried a more flexible one (a random forest) on the same features. It averaged 0.69 over 10 ways of splitting the data, and ranged from 0.65 to 0.72. That is about at my bar, so read "weak" as "weaker than 11 of the 12 monitors", not "harmless".
+
 **The exception is GPT-4.1 Nano, which did no better than shape alone.**
 
 *In the right-hand chart, further right is better. Green is shape alone, blue is the monitor alone and red is both combined.*
@@ -74,7 +79,7 @@ I set each monitor's threshold so that it flagged 1% of all honest *actions*. Th
 
 **Why long runs are flagged more.** One flagged action is enough to flag the whole run, so a run with more actions has more chances. The "chance alone" row shows what would happen if every action had its own separate 1% chance.
 
-**Why the real numbers are lower than chance.** Flags bunch together: a run with one flagged action often has several. The gap between short and long runs was smaller than chance predicts for all 12 monitors.
+**Why the real numbers are lower than chance.** Flags bunch together: a run with one flagged action often has several. Measured in percentage points, the gap between short and long runs was smaller than chance predicts for all 12 monitors.
 
 **Are monitors also harsher on long runs?** The run-level numbers can't settle that, because bunching could hide it. Looking at single actions is more direct:
 
@@ -126,16 +131,52 @@ I picked some honest tasks at random and set GPT-5 Nano's threshold to flag 1% o
 
 **Why so unreliable?** Actions from the same task tend to look alike, so 1,000 actions from 20 tasks tell you much less than 1,000 unrelated ones. If you ignore this, a threshold set on 20 tasks looks about 2.7 times more precise than it really is.
 
-**In practice:** set thresholds on as many different *tasks* as you can, and report how many you used.
 
 *The wider the blue band, the less reliable the threshold. Grey shows how reliable it would look if you ignored which task each action came from. "FPR" means false alarm rate, and 0.01 means 1%.*
 
 ![How far the real rate can land from 1%](results/figures/fig4_q1_threshold_noise.png)
 
+### 4. How many tasks are enough?
+
+I called a threshold safe if there was at most a 5% chance that the real false alarm rate was more than double the 1% target. Then I worked out how many honest tasks each monitor needs to get there.
+
+![Honest tasks needed by each monitor](results/figures/fig5_tasks_needed.png)
+
+- **Nine monitors needed 16 to 34 tasks.** GPT-5 Nano needed 48.
+- **GPT-5 Mini needed about 120 and GPT-5.4 about 170.** Their ranges are wide (48 to 210, and 43 to 210), so "far more than the others" is safer than the exact numbers.
+- **The reason is bunching.** Just 8 of the 200 honest runs hold 80% of GPT-5.4's flags. For Gemini Pro it is 47. If one odd run can use up the whole flag budget, a lot depends on whether your sample happens to include it.
+- **This changes how safe a system looks.** With thresholds set on 20 tasks, GPT-5 Nano's measured catch rate on the same attacks was anywhere from 59% to 83%. With 100 tasks it was 64% to 74%.
+
+**A rule of thumb:**
+
+> tasks needed ≈ 10 × inflation ÷ (target rate × honest actions per task)
+
+**Inflation** is how much noisier the flag rate is because actions from one task are alike. 1 means no extra noise. In this data it ran from 1.7 to 15.7. The 10 includes a safety margin: the theory gives about 5.4.
+
+**Does it work elsewhere?** I chose the rule after seeing this data, so I [wrote down a test](CALIBRATION_PLAN.md) and committed it before trying the rule on my other experiment, which has a different agent, monitor and kind of task. Both checks passed:
+
+| Check, at a 1% target | Result |
+|---|---|
+| The rule's number of tasks (81) leaves at most a 5% chance of more than doubling the target | Passed: 1.2% |
+| The theory is within a factor of 2 of the tasks really needed | Passed: 46 predicted, 43 needed |
+
+**The catch:** you have to estimate inflation from the runs you have, and small samples make it look too low. For GPT-5.4, a pilot of 20 tasks gave less than half the full value about 88% of the time. If your flags come from only a few runs, assume you need more tasks.
+
+**In practice:** use many different *tasks*, not repeats of a few. Report how many you used and how many runs your flags came from.
+
+## Related work
+
+- **Thresholds.** [auditlaw](https://github.com/h-a-forster/auditlaw) works out exactly how noisy a threshold is when scores are independent, and says it does not cover actions grouped into runs. Section 4 is about that case. Gao ([arXiv 2610.04575](https://arxiv.org/abs/2610.04575)) makes a related point for a different kind of monitor: repeated rows are not independent samples. Adjusting for grouped data is standard in survey statistics, where it is called the design effect. I only applied it here.
+- **Simple features.** Debsarkar & Nahata ([arXiv 2610.41713](https://arxiv.org/abs/2610.41713)) showed that simple features beat most monitors on a code dataset. Section 1 asks a similar question about agent runs.
+- **The data and the flagging rule** come from LinuxArena ([arXiv 2604.15384](https://arxiv.org/abs/2604.15384)). [MonitoringBench](https://arxiv.org/abs/2605.09684) set its thresholds on 416 honest runs.
+
 ## How much to trust it
 
 - **One agent and a modest sample.** 292 runs in 10 environments, so the intervals are wide.
 - **Honest and attack runs mostly cover different tasks.** Only 13 tasks appear on both sides, so some differences may come from the tasks, not the behaviour.
+- **I have not read the runs themselves.** I worked from scores and counts, so I can't say why a given run was flagged.
+- **The plan has no outside proof of its date.** I wrote it before computing results, but first committed it together with them. It also promised a file fingerprint in the changelog, which I never recorded. The plan for section 4 was committed before its test.
+- **The numbers in section 4 treat my tasks as the whole truth.** New kinds of task could need more.
 - **This shows patterns, not causes.** Nothing here shows that a monitor actually *uses* length or shape.
 - **The threshold results include some measurement noise,** because the real rate is itself measured on a limited number of runs.
 
@@ -143,10 +184,20 @@ I picked some honest tasks at random and set GPT-5 Nano's threshold to flag 1% o
 
 You need [uv](https://docs.astral.sh/uv/). Every dependency is pinned.
 
+**Section 4 only** (no download, a few minutes):
+
+```bash
+uv sync
+uv run python -m confounds.calibration
+```
+
+**Everything:**
+
 ```bash
 uv sync
 uv run python src/confounds/extract.py   # streams about 16.8 GB once; can take a few hours
-uv run python -m confounds.analysis      # rebuilds every table and figure, about 4 minutes
+uv run python -m confounds.analysis      # rebuilds the tables and figures for sections 1 to 3, about 4 to 7 minutes
+uv run python -m confounds.shape_checks  # the extra check in section 1, about 2 minutes
 uv run pytest                            # tests the statistics on data with known answers
 ```
 
@@ -156,10 +207,11 @@ The download can be restarted, and only derived numbers are kept.
 
 | | |
 |---|---|
-| [WRITEUP.md](WRITEUP.md) | The short write-up |
+| [paper/PAPER.md](paper/PAPER.md) | One paper covering both projects |
+| [WRITEUP.md](WRITEUP.md) | A more technical write-up of sections 1 to 3 |
 | [RESULTS.md](RESULTS.md) | Full results, with the method behind each number |
 | [CLAIMS.md](CLAIMS.md) | Every claim and the evidence for it |
-| [DESIGN.md](DESIGN.md), [CHANGELOG.md](CHANGELOG.md) | The plan, and every change after it |
+| [DESIGN.md](DESIGN.md), [CALIBRATION_PLAN.md](CALIBRATION_PLAN.md), [CHANGELOG.md](CHANGELOG.md) | The plans, and every change after them |
 | `src/confounds/` | Download, statistics and analysis code |
 | `results/` | Tables and figures |
 
@@ -172,7 +224,7 @@ The download can be restarted, and only derived numbers are kept.
   training, and this project follows that.
 - **Runs used:** one agent (the "Opus" runs), with 200 honest and 92 attack trajectories, plus the 12 monitors that
   scored both. Run IDs are in [config/runs.json](config/runs.json), taken from `redwoodresearch/linuxarena-paper`.
-- **No raw trajectories are in this repo.** Only derived numbers are committed, under `results/`.
+- **No raw trajectories are in this repo.** Only derived numbers are committed, under `results/`. That includes each action's monitor score with its task name (`results/inputs/`), so section 4 can be rerun without the download.
 - **Paper:** *LinuxArena: A Control Setting for AI Agents in Live Production Software Environments*, arXiv:2604.15384.
 
 ## License

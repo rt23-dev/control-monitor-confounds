@@ -109,3 +109,17 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
     flags. README, WRITEUP and CLAIMS now treat GPT-5.4 and GPT-5 Nano as leads. RESULTS already had these caveats.
 26. Added a note on AI use to README and WRITEUP, and a plain-language "Why this matters" section to README. Its 44 to 304
     false alarms are the 20-task range in Table 5 (0.44% to 3.04%) applied to 10,000 actions.
+
+## 2026-12-27: calibration size, one extra check and corrections
+27. New analysis: how many honest tasks a threshold needs (`src/confounds/calibration.py`, tables 6, 6b, 6c and 7, figures 5
+    and 6). The LinuxArena part is exploratory. The rule was then tested on a second dataset under CALIBRATION_PLAN.md,
+    which was committed first (445a32d). Both planned checks passed (`results/calibration_verdict.json`). Between that
+    commit and the test, the code changed only in how work is split across processes and in its random seeds.
+28. New exploratory check (`src/confounds/shape_checks.py`): the planned logistic model over 50 random grouped splits
+    averages AUROC 0.649 (0.620 to 0.678). A random forest averages 0.692 over 10 splits (0.650 to 0.716), close to the
+    0.70 bar. README and WRITEUP now say so.
+29. Wording corrections, no number changed: the 0.44-3.04% range is for GPT-5 Nano and covers 90% of repeats, not all of
+    them; the short-to-long gap is smaller than chance predicts in percentage points, not as a ratio.
+30. Correction: DESIGN.md says its SHA-256 would be recorded here at the start of Phase 2. It never was, so nothing here
+    proves the plan was unchanged before the results. README now says this.
+31. Added per-action monitor scores (`results/inputs/`) so that entry 27 can be rerun without the 16.8 GB download.

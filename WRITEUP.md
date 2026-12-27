@@ -12,8 +12,8 @@ evidence is suggestive rather than conclusive. Eleven of twelve monitors do far 
 (0.63) does not. Long honest runs do get flagged more often (12% vs 37% for GPT-5 Nano at a 1% per-action budget),
 but flagging a run when any action crosses the line predicts an even bigger gap under independence. Whether the
 monitors add a length bias of their own is unresolved: two of twelve flag a higher share of *actions* in long runs, one
-of them only marginally, with no correction for testing twelve. Separately, a "1%" threshold set from 20 honest tasks
-gives a real false-positive rate anywhere from 0.44% to 3.0%, about 2.7× wider than the usual independence
+of them only marginally, with no correction for testing twelve. Separately, for GPT-5 Nano a "1%" threshold set from 20 honest
+tasks gives a real false-positive rate of 0.44% to 3.0% in 90% of repeats, about 2.7× wider than the usual independence
 assumption predicts.
 
 ## Why I looked at this
@@ -66,7 +66,8 @@ Anything I changed afterwards is in CHANGELOG.md, with a note on what I had seen
 ## What I found
 
 **1. Shape alone is a weak detector (Table 2, Fig 2).** The shape features reach AUROC 0.650 [0.565, 0.726]. My
-pre-set bar for "meaningful" was 0.70, so I count this as weak at best. It barely changes when I hold out whole
+pre-set bar for "meaningful" was 0.70, so I count this as weak at best. (A random forest on the same features, tried
+later, averages 0.69 over 10 splits, about at the bar; CHANGELOG 28.) It barely changes when I hold out whole
 environments (0.636), and adding which environment a run came from makes it slightly worse (0.605). The monitors range
 from 0.630 (GPT-4.1 Nano) to 0.994 (Opus); my primary monitor, GPT-5 Nano, scores 0.809 [0.745, 0.860]. For 11 of 12
 monitors, adding the monitor's score to the shape features raises AUROC by 0.19–0.35. **GPT-4.1 Nano is the
@@ -85,7 +86,7 @@ Ten of twelve monitors show more than a 2× gap, which was my pre-set test for "
 A reviewer asked how much of that is plain arithmetic, so I checked (this was not in my original plan). If each
 action were flagged independently at 1%, a run with *k* actions would be flagged with probability 1 − 0.99^k. For
 each honest run's own *k*, that predicts 21% for the short third and 63% for the long third. Every monitor's
-observed gap is *smaller* than that 42-point prediction. For GPT-5 Nano it is 17 points smaller [5, 29], and the
+observed gap, in percentage points, is *smaller* than that 42-point prediction. For GPT-5 Nano it is 17 points smaller [5, 29], and the
 interval excludes zero for three other monitors too. Flags bunch up within runs.
 
 I first concluded from this that the monitors have no length bias. That was a mistake: bunching lowers the per-run
@@ -144,7 +145,7 @@ tasks. Part of that is because only 100 honest runs are left to measure it on.
 3. Try per-run scores that grow less with length (for example, the mean of the top few actions) and see whether the
    length effect shrinks without losing detection.
 4. Turn the threshold-noise result into a rule of thumb: how many honest tasks you need before a 1% budget has under a
-   5% chance of really being above 2%.
+   5% chance of really being above 2%. *(Done on 2026-12-27: see README section 4.)*
 
 ## Credit
 

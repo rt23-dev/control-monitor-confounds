@@ -45,7 +45,14 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 | R11 | Q1: 20 tasks → 0.44–3.04% (task draws) vs 0.64–1.59% (action draws), 2.7× wider; P(>2%) 17% vs 0.5%; 100 tasks → 0.52–1.80% vs 0.72–1.28%, 2.3× | `table5_q1_threshold_noise.md`, Fig 4 | Ran |
 | R11b | Like-for-like (both thresholds scored on all honest actions): width ratio 2.7× at 20 tasks, 2.3× at 100 | `table5_q1_threshold_noise.md` (`*_all_honest` rows) | Ran (added after review; CHANGELOG 20) |
 | R12 | 4% trajectory-wise threshold (flag the top 4% of honest runs by worst-action score): realized 1.0–11.0% at 100 tasks | `table5_q1_threshold_noise.md` | Ran |
-| R13 | Statistical helpers correct on synthetic data with known answers | `uv run pytest`: 22 passed | Ran |
+| R13 | Statistical helpers correct on synthetic data with known answers | `uv run pytest`: 31 passed | Ran |
+| R14 | At a 1% target, nine monitors need 16-34 honest tasks for at most a 5% chance of exceeding 2%; GPT-5 Nano 48 [31, 68], GPT-5 Mini 119 [48, 210], GPT-5.4 168 [43, 210] (90% intervals) | `table6_tasks_needed.csv`, Fig 5 | Ran 2026-12-27 (exploratory) |
+| R15 | Catch rate for GPT-5 Nano with thresholds from 20 tasks: 59-83%; from 100 tasks: 64-74% (5th to 95th percentile, same 92 attacks) | `table6_tasks_needed.csv` | Ran 2026-12-27 (exploratory) |
+| R16 | 80% of flags at a 1% target come from 8 honest runs for GPT-5.4 and 47 for Gemini Pro; inflation 15.7 and 1.7 | `table6_tasks_needed.csv` | Ran 2026-12-27 (exploratory) |
+| R17 | The theory is within a factor of 2 of simulation in 47 of 48 LinuxArena cases (ratio 0.94-2.07) | `table6b_rule_linuxarena.csv` | Ran 2026-12-27 (exploratory) |
+| R18 | Second dataset, 1% target: safe rule gives 81 tasks and 1.2% risk; theory 46 against 43 needed | `table7_rule_second_dataset.csv`, `calibration_verdict.json` | Ran 2026-12-27 (planned in CALIBRATION_PLAN.md) |
+| R19 | A 20-task pilot puts GPT-5.4's inflation below half its full value in 88% of draws | `table6c_pilot_estimates.csv` | Ran 2026-12-27 (exploratory) |
+| R20 | Random forest on shape features: mean AUROC 0.69 over 10 splits (0.65-0.72) | `results/shape_checks.json` | Ran 2026-12-27 (exploratory) |
 
 ## Not claimed
 - That any monitor *uses* shape (correlation only).

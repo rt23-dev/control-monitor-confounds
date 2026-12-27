@@ -1,7 +1,7 @@
 """How many honest tasks does a monitor threshold need? See CALIBRATION_PLAN.md.
 
 Runs from the small score files in results/inputs/, so it needs no large download:
-    uv run python -m confounds.calibration            # rebuilds the tables and figure 5
+    uv run python -m confounds.calibration            # rebuilds the tables and figures 5 and 6
     uv run python -m confounds.calibration --export   # rebuilds the LinuxArena input from data/derived
 """
 
@@ -224,6 +224,34 @@ def fig5(P):
     plt.close(fig)
 
 
+def fig6():
+    """Theory against simulation, for both datasets."""
+    a, b = (pd.read_csv(TAB / f"{n}.csv") for n in ("table6b_rule_linuxarena", "table7_rule_second_dataset"))
+    fig, ax = plt.subplots(figsize=(6.4, 5.4), facecolor="white")
+    line = np.array([4, 400])
+    ax.plot(line, line, color="#898781", lw=1)
+    ax.fill_between(line, line / 2, line * 2, color="#f0efec", lw=0)
+    ax.plot(a.theory, a.tasks_needed, "o", color="#2a78d6", ms=8, mec="white", mew=1,
+            label="LinuxArena: 12 monitors, 4 targets (seen first)")  # fmt: skip
+    ax.plot(b.theory, b.tasks_needed, "D", color="#eb6834", ms=8, mec="white", mew=1,
+            label="Length experiment (tested after the plan)")  # fmt: skip
+    ticks = [5, 10, 20, 50, 100, 200]
+    ax.set(xscale="log", yscale="log", xlim=(4, 400), ylim=(4, 400))
+    ax.set_xticks(ticks, [str(t) for t in ticks])
+    ax.set_yticks(ticks, [str(t) for t in ticks])
+    ax.minorticks_off()
+    ax.set_xlabel("Tasks the formula predicts", color="#52514e")
+    ax.set_ylabel("Tasks actually needed in simulation", color="#52514e")
+    ax.set_title("The formula predicts the number of tasks needed", loc="left", color="#1a1a19", fontsize=12)
+    ax.text(5, 300, "Line: exact match. Shaded: within a factor of 2.", color="#52514e", fontsize=9)
+    ax.legend(loc="lower right", frameon=False, fontsize=9)
+    ax.tick_params(length=0)
+    ax.spines[:].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig6_formula_check.png", dpi=150)
+    plt.close(fig)
+
+
 def save(df, name):
     df.to_csv(TAB / f"{name}.csv", index=False, lineterminator="\n")
     (TAB / f"{name}.md").write_text(df.to_markdown(index=False, floatfmt=".4g") + "\n", encoding="utf-8")
@@ -262,6 +290,7 @@ def main():
         first_dataset()
     if "--first-dataset-only" not in sys.argv:
         second_dataset()
+        fig6()
 
 
 if __name__ == "__main__":
