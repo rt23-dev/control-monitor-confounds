@@ -7,11 +7,14 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+
+from confounds.calibration import flag_levels, linuxarena  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 TABLES, OUT = HERE.parent / "results/tables", HERE / "figures"
-BLUE, ORANGE, GREY = "#2a78d6", "#eb6834", "#777777"
+BLUE, ORANGE, GREY, LIGHT = "#2a78d6", "#eb6834", "#777777", "#a9c9ef"
 plt.rcParams.update(
     {
         "font.family": "serif",
@@ -39,6 +42,22 @@ def log_ticks(axis, ticks):
     axis.set_minor_locator(matplotlib.ticker.NullLocator())
 
 
+def clustering():
+    data = linuxarena()
+    fig, axes = plt.subplots(1, 2, figsize=(5.8, 2.2), sharey=True)
+    for ax, monitor in zip(axes, ("GPT-5.4", "Gemini Pro"), strict=True):
+        H = data[monitor][0]
+        flags = np.sort(H @ flag_levels(H.sum(0), 0.01)[0])[::-1]
+        heavy = int((np.cumsum(flags) < 0.8 * flags.sum()).sum() + 1)
+        print(f"{monitor}: {flags.sum():.1f} flags, 80% in {heavy} trajectories, largest {flags[0]:.1f}")
+        ax.bar(range(1, 61), flags[:60], width=0.8, color=[BLUE] * heavy + [LIGHT] * (60 - heavy))
+        ax.set_title(f"{monitor}: 80% in {heavy} trajectories", fontsize=9)
+        ax.set_xlabel("Honest trajectories, sorted")
+        ax.set_xlim(0, 61)
+    axes[0].set_ylabel("False alarms")
+    save(fig, "clustering")
+
+
 def tasks_needed():
     d = pd.read_csv(TABLES / "table6_tasks_needed.csv").iloc[::-1]
     y = range(len(d))
@@ -46,7 +65,7 @@ def tasks_needed():
     ax.hlines(y, d.needed_low, d.needed_high, color=BLUE, lw=1.3)
     ax.plot(d.tasks_needed, y, "o", color=BLUE, ms=4.5)
     ax.axvline(20, color=GREY, lw=0.7, ls=":")
-    ax.set(xscale="log", xlim=(10, 260), xlabel="Honest tasks required (log scale)")
+    ax.set(xscale="log", xlim=(10, 260), xlabel="Honest tasks needed (log scale)")
     ax.set_yticks(y, d.monitor)
     log_ticks(ax.xaxis, [10, 20, 50, 100, 200])
     save(fig, "tasks_needed")
@@ -59,14 +78,21 @@ def formula():
     line = [4, 400]
     ax.fill_between(line, [2, 200], [8, 800], color="#eeeeee", lw=0)
     ax.plot(line, line, color=GREY, lw=0.7)
-    ax.plot(a.theory, a.tasks_needed, "o", color=BLUE, ms=3.5, label="Study 1")
-    ax.plot(b.theory, b.tasks_needed, "D", color=ORANGE, ms=4, label="Study 2")
+    ax.plot(a.theory, a.tasks_needed, "o", color=BLUE, ms=3.5, label="LinuxArena")
+    ax.plot(b.theory, b.tasks_needed, "D", color=ORANGE, ms=4, label="Session experiment")
     ax.set(xscale="log", yscale="log", xlim=line, ylim=line)
-    ax.set(xlabel="Tasks predicted by Eq. (1)", ylabel="Tasks required in simulation")
+    ax.set(xlabel="Tasks predicted by Eq. (2)", ylabel="Tasks required in simulation")
     log_ticks(ax.xaxis, [5, 10, 20, 50, 100, 200])
     log_ticks(ax.yaxis, [5, 10, 20, 50, 100, 200])
     ax.legend(loc="lower right", frameon=False)
     save(fig, "formula")
+
+
+GROUPS = {
+    "No earlier truncation": "No task cut short yet",
+    "After a truncation": "After a task was cut short",
+    "After a truncation, excluding\nsessions that returned": "Same, without sessions\nthat went back",
+}
 
 
 def session_effects():
@@ -80,7 +106,7 @@ def session_effects():
             ax.hlines(y, e["low"] * k, e["high"] * k, color=BLUE, lw=1.3)
             ax.plot(e["estimate"] * k, y, "o", color=BLUE, ms=4.5)
         ax.set_xlabel(label)
-        ax.set_yticks(range(len(rows)), [r["group"] for r in rows])
+        ax.set_yticks(range(len(rows)), [GROUPS.get(r["group"], r["group"]) for r in rows])
         ax.set_ylim(-0.5, len(rows) - 0.5)
     save(fig, "session_effects")
 
@@ -101,6 +127,7 @@ def auroc():
 
 
 if __name__ == "__main__":
+    clustering()
     tasks_needed()
     formula()
     session_effects()

@@ -128,3 +128,6 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
     text implying that rankings in general may not hold up was too strong.
 33. Noted that GPT-OSS-120B has scores for 199 of the 200 honest tasks, and that the task counts tried in the simulation
     are about 12% apart. No result changed.
+34. Paper restructured after a reader found it hard to follow: terms defined first, one finding per subsection, a new
+    figure showing how false alarms cluster, and the derivation, full table and secondary checks moved to appendices.
+    No result changed.
