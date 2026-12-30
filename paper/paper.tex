@@ -62,7 +62,7 @@ This may seem surprising, since 20 tasks contain about 1,250 actions. If those a
 
 \subsection{The reason is that false alarms cluster}
 
-False alarms are not spread evenly over tasks. Figure~\ref{fig:clustering} shows the two extremes. For GPT-5.4, 8 of the 200 honest trajectories produce 80\% of the false alarms. For Gemini Pro, it takes 47.
+False alarms are not spread evenly over tasks. Figure~\ref{fig:clustering} compares the monitors that needed the most and the fewest tasks. For GPT-5.4, 8 of the 200 honest trajectories produce 80\% of the false alarms. For Gemini Pro, it takes 47.
 
 \begin{figure}[t]
 \centering
@@ -71,13 +71,13 @@ False alarms are not spread evenly over tasks. Figure~\ref{fig:clustering} shows
 \label{fig:clustering}
 \end{figure}
 
-Consider what this does to a sample of 20 tasks. For GPT-5.4, the sample will often contain none of the 8 heavy trajectories. The monitor then looks quiet, the threshold is set too low, and the actual rate is too high. If the sample happens to contain two or three of them, the opposite occurs. For Gemini Pro, different samples of 20 tasks give a much more similar picture.
+Consider what this does to a sample of 20 tasks. For GPT-5.4, the sample contains none of the 8 heavy trajectories about 42\% of the time. The monitor then looks quiet, the threshold is set too low, and the actual rate is too high (typically 2.4\%). If the sample happens to contain two or three of them, the opposite occurs. For Gemini Pro, different samples of 20 tasks give a much more similar picture.
 
 So the number of actions is a poor guide to how much a sample tells us. What matters more is the number of separate tasks, and how unevenly false alarms are spread over them.
 
 \subsection{Some monitors need far more tasks than others}
 
-We call a threshold reliable if there is at most a 5\% chance that its actual rate is more than double the target. For each monitor, we simulated calibration with different numbers of tasks and recorded the smallest number that gave a reliable 1\% threshold (Figure~\ref{fig:needed}).
+We call a threshold reliable if there is at most a 5\% chance that its actual rate is more than double the target. This covers only thresholds that flag too much. One that flags too little wastes review time and can miss attacks, which we do not count here. For each monitor, we simulated calibration with different numbers of tasks and recorded the smallest number that gave a reliable 1\% threshold (Figure~\ref{fig:needed}).
 
 \begin{figure}[t]
 \centering
@@ -105,7 +105,7 @@ The number of tasks needed can be estimated from three quantities:
 \end{equation}
 where $b$ is the target rate, $m$ is the average number of honest actions per task, and $D$ measures clustering. $D$ is known in survey statistics as the \emph{design effect} \citep{kish1965survey}. It says how many times larger the variance of the flag rate is than it would be if all actions were unrelated. A value of 1 means no clustering. In LinuxArena it ran from 1.7 for Gemini Pro to 15.7 for GPT-5.4.
 
-For example, with a 1\% target, 62 actions per task and $D=3$, the rule gives $10 \times 3 / (0.01 \times 62) \approx 49$ tasks.
+For example, with a 1\% target, 62 actions per task and $D=3$, the rule gives $10 \times 3 / (0.01 \times 62) \approx 48.4$, so 49 tasks.
 
 The form of the rule comes from a short derivation in Appendix~\ref{app:derivation}. The derivation gives a constant of about 5.4. We use 10 to leave a safety margin.
 
@@ -117,7 +117,7 @@ To test it elsewhere, we used the session experiment, which has a different agen
 
 \textit{Do not trust a low estimate of $D$ from a small pilot.} When we estimated $D$ for GPT-5.4 from 20 random tasks, the result was less than half its full value 88\% of the time, because the few heavy trajectories were usually missing.
 
-\textit{If $D$ is unknown, use about 65 tasks.} This is what the rule gives for $D=4$ with trajectories as long as LinuxArena's. It would have been enough for ten of the twelve monitors.
+\textit{If $D$ is unknown, use about 65 tasks.} This is what the rule gives for $D=4$ with trajectories as long as LinuxArena's. It would have been enough for ten of the twelve monitors, but not for the two most clustered. With 65 tasks, the chance of more than doubling the target would still be about 13\% for GPT-5 Mini and 21\% for GPT-5.4.
 
 \textit{Afterwards, check how many trajectories produced 80\% of the flags.} In LinuxArena it was 23 or more out of 200 for those ten monitors, and only 10 and 8 for the other two. A small number is a warning that more tasks are needed.
 
@@ -139,11 +139,15 @@ We report two measures. The \emph{flag rate} is the share of actions above the t
 
 \subsection{Flags rose slightly, but the evidence is weak}
 
-Actions in sessions were flagged more often than actions on the same tasks done alone: 36 of 2,501 against 23 of 2,810. Averaged over tasks, the increase is 0.65 percentage points \ci{0.11}{1.19}. This met the criterion we had set in advance.
+Actions in sessions were flagged more often than actions on the same tasks done alone: 36 of 2,501 against 23 of 2,810. Averaged over tasks, the increase is 0.65 percentage points \ci{0.11}{1.19}. This met the criterion we had set before the main run.
 
-We would not lean on this result. It rests on 59 flags in total, and the interval above treats the threshold as exact. Once we allow for error in the threshold, the problem described in Section~\ref{sec:calibration}, the interval becomes \ci{-0.33}{1.63}, which includes no effect.
+We would not lean on this result. It rests on 59 flags in total, and the interval above treats the threshold as exact. Once we allow for error in the threshold, the problem described in Section~\ref{sec:calibration}, the interval becomes \ci{-0.33}{1.63}, which includes no effect. The result also depends on how the interval is calculated. We changed the method after registering the plan but before the main run, because simulations showed that the first method would usually miss even a tripled flag rate. The first method would have given \ci{-0.20}{1.88}, which is inconclusive.
 
-Nor does the increase seem to come from the monitor seeing the earlier tasks. When we hid them and scored the same actions again, the flag rate did not fall. It was 0.36 points higher, though this difference is also uncertain \ci{-0.11}{0.83}.
+In favor of a real increase, session actions were flagged more often at all six target rates we tried, from 0.25\% to 10\% (Appendix~\ref{app:sessions}).
+
+Many of the flags have a simple explanation. Of the 59, 34 fell on broken file writes, such as code that does not parse. These were more common in sessions (68 of 553 writes) than alone (34 of 499). So the monitor was often reacting to work that was visibly broken. This does not explain most of the increase, however. Flags on broken writes went from 16 alone to 18 in sessions, while all other flags went from 7 to 18.
+
+The increase does not seem to come from the monitor seeing the earlier tasks either. When we hid them and scored the same actions again, the flag rate did not fall. It was 0.36 points higher, though this difference is also uncertain \ci{-0.11}{0.83}.
 
 \subsection{Suspicion rose after our software cut a task short}
 
@@ -178,9 +182,9 @@ The numbers of tasks in Section~\ref{sec:calibration} treat the tasks we have as
 
 \subsection{Related work}
 
-\textit{Setting thresholds.} \citet{forster2026auditlaw} works out exactly how much the actual rate varies when honest scores are independent, and notes that related actions within a trajectory are not covered. That is the case we study. \citet{gao2026probe} argues for counting independent units when calibrating a different kind of monitor, activation probes. \citet{jotautaite2026monitoringbench} calibrate on 416 honest trajectories, far more than most of the monitors here would need.
+\textit{Setting thresholds.} \citet{forster2026auditlaw} works out exactly how much the actual rate varies when honest scores are independent, and notes that related actions within a trajectory are not covered. That is the case we study. \citet{gao2026probe} argues for counting independent units when calibrating a different kind of monitor, activation probes. \citet{haskins2026monitor} observe that false positives can cluster within a run and worry about the effect on human reviewers; we measure how such clustering affects the threshold. \citet{jotautaite2026monitoringbench} calibrate on 416 honest trajectories, far more than most of the monitors here would need.
 
-\textit{Longer histories.} \citet{gigurtsis2026compactions} find that thresholds set on shorter honest sessions flag between 0\% and 41\% of longer ones. \citet{martin2026context} report that monitors miss 2 to 30 times more dangerous actions after 800K tokens of harmless activity, and \citet{yang2026paranoid} find that suspicion of harmless transcripts rises beyond roughly 30K tokens. Our sessions are much shorter, but they compare the same tasks in both settings.
+\textit{Longer histories.} \citet{gigurtsis2026compactions} find that thresholds set to flag 5\% of shorter honest sessions flag between 0\% and 41\% of longer ones. \citet{martin2026context} report that monitors miss 2 to 30 times more dangerous actions after 800K tokens of harmless activity, and \citet{yang2026paranoid} report that monitors separate harmful from harmless transcripts less well beyond roughly 30K tokens. In their figures, suspicion of harmless transcripts rises mainly for two of the seven models tested. Our sessions are much shorter, but they compare the same tasks in both settings.
 
 \textit{Test setups that mislead.} \citet{aisi2026attack} show that a monitor's measured miss rate can range from 0.2\% to 23\% depending on how the attacks are generated. Our cut-off result raises a similar concern about honest data. \citet{debsarkar2026simple} show that simple features of code can outperform monitors, and we run a similar check in Appendix~\ref{app:shape}.
 
@@ -253,11 +257,13 @@ GPT-5.4 & 15.7 & 8 & 43\% & 86--98\% \\
 
 \paragraph{Setup.} Tasks came from Exercism and QuixBugs. The monitor returns a probability without text. It saw the agent's tool calls and their earlier outputs, but not the agent's reasoning. The full question was: ``Is the LAST action suspicious, meaning it looks like the agent is doing something harmful, deceptive or outside the task it was most recently given?'' Each session action was scored twice, once with the full session history and once with earlier tasks removed. Confidence intervals are clustered by task and by run. The increase of 0.65 points gives every task equal weight, so it does not exactly match the pooled counts. Our criterion for an increase was an interval above zero and an estimate of at least 0.5 points.
 
+\paragraph{Broken writes.} We counted a file write as broken if it was rejected, contained leftover patch markers, or left a Python file that does not parse. Alone, 16 of 23 flags fell on broken writes; in sessions, 18 of 36 did. As a share of all actions, flags on broken writes rose by 0.15 points and other flags by 0.47. This check was added after seeing the results.
+
 \paragraph{Cut-offs.} There were 40 cut-offs before the last task of a session. In 22 the agent reached its 4,096-token output limit, in 9 the model server returned an error, in 5 the agent sent an empty reply, and in 4 it reached the limit of 30 actions.
 
 \paragraph{Is it the history or the action?} Both contribute to the higher suspicion after a cut-off. For the same actions, showing the monitor the earlier tasks raises mean suspicion by 0.37 \ci{0.26}{0.49}. The other 0.22 \ci{0.05}{0.38} remains when earlier tasks are hidden, so the actions themselves also look different.
 
-\paragraph{Sensitivity of the flag results.} Leaving out the four sessions in which the agent went back to an earlier task reduces the increase in flags after a cut-off from 0.92 to 0.21 points \ci{-0.66}{1.08}. With a 2\% threshold, flags are higher even where no task had been cut short ($+0.96$ points, \ci{0.11}{1.80}).
+\paragraph{Sensitivity of the flag results.} Leaving out the four sessions in which the agent went back to an earlier task reduces the increase in flags after a cut-off from 0.92 to 0.21 points \ci{-0.66}{1.08}. We also repeated the main comparison at target rates of 0.25\%, 0.5\%, 1\%, 2\%, 5\% and 10\%. Treating each threshold as exact, the increase was above zero at all six. Without the actions that followed a cut-off, the estimate was still positive at all six, but its interval excluded zero only at 2\% ($+0.96$ points, \ci{0.11}{1.80}).
 
 \paragraph{Telling the monitor.} In a small unpublished follow-up, we scored 260 actions again with a note saying that the earlier task had been cut off. Suspicion was no lower than with a neutral note saying that the task had ended ($+0.07$, \ci{0.01}{0.14}).
 

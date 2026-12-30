@@ -131,3 +131,6 @@ App. G, L) were read only through fetch summaries and are marked as such in WRIT
 34. Paper restructured after a reader found it hard to follow: terms defined first, one finding per subsection, a new
     figure showing how false alarms cluster, and the derivation, full table and secondary checks moved to appendices.
     No result changed.
+35. Paper revised after an AI review. Section 4 now reports the change of interval method made before the main run, the
+    flags on broken file writes, and all six thresholds tried. The summary of Yang et al. was corrected, a METR note on
+    clustered false positives is cited, and the 65-task advice states the remaining risk. No earlier result changed.

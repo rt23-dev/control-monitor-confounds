@@ -19,6 +19,25 @@
  "rule_cases": 48,
  "rule_max_risk": 0.0425,
  "rule_at_least_theory": 44,
+ "risk_with_65_tasks": {
+  "GLM 5": 0.00225,
+  "GPT-4.1 Nano": 0.0035,
+  "GPT-5 Mini": 0.13325,
+  "GPT-5 Nano": 0.022,
+  "GPT-5.4": 0.21125,
+  "GPT-OSS-120B": 0.00175,
+  "Gemini Flash": 0.00525,
+  "Gemini Pro": 0.00025,
+  "Haiku": 0.0025,
+  "Kimi": 0.0005,
+  "Opus": 0.00825,
+  "Sonnet": 0.001
+ },
+ "gpt54_heavy_trajectories_in_20_tasks": {
+  "heavy": 8,
+  "share_with_none": 0.422,
+  "median_rate_when_none": 0.02421859505549677
+ },
  "order_changes": {
   "20": {
    "mean_share_of_pairs_reversed": 0.0641590909090909,

@@ -11,7 +11,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 from confounds.analysis import RES, TAB
-from confounds.calibration import LINUXARENA, catch_rate, flag_levels, level_counts
+from confounds.calibration import LINUXARENA, catch_rate, flag_levels, level_counts, linuxarena, risk
 
 
 def aligned():
@@ -47,6 +47,23 @@ def order_changes(D, n, rng, reps=2000, budget=0.01):
     }
 
 
+def heavy_in_sample(H, n=20, reps=4000, budget=0.01):
+    """Draw `n` different tasks: how often are all heavy trajectories (80% of flags) missed, and what rate follows?"""
+    f = H @ flag_levels(H.sum(0), budget)[0]
+    order = np.argsort(-f)
+    heavy = order[: int((np.cumsum(f[order]) < 0.8 * f.sum()).sum() + 1)]
+    rng, W = np.random.default_rng(0), np.zeros((reps, len(H)))
+    for w in W:
+        w[rng.choice(len(H), n, replace=False)] = 1
+    rate = flag_levels(W @ H, budget) @ H.sum(0) / H.sum()
+    none = W[:, heavy].sum(1) == 0
+    return {
+        "heavy": len(heavy),
+        "share_with_none": float(none.mean()),
+        "median_rate_when_none": float(np.median(rate[none])),
+    }
+
+
 def main():
     need = pd.read_csv(TAB / "table6_tasks_needed.csv").set_index("monitor").tasks_needed
     a = pd.read_csv(TAB / "table2_auroc.csv")
@@ -62,6 +79,8 @@ def main():
         "rule_cases": len(rule),
         "rule_max_risk": float(rule.risk_at_safe_rule.max()),
         "rule_at_least_theory": int((rule.safe_rule >= rule.theory).sum()),
+        "risk_with_65_tasks": {m: risk(H, 65, 0.01, np.random.default_rng(1)) for m, (H, _) in linuxarena().items()},
+        "gpt54_heavy_trajectories_in_20_tasks": heavy_in_sample(linuxarena()["GPT-5.4"][0]),
         "order_changes": {str(n): order_changes(D, n, rng) for n in (20, 100)},
     }
     text = json.dumps(out, indent=1) + "\n"

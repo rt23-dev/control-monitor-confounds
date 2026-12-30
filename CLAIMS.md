@@ -56,6 +56,8 @@ summary of the paper's text, not read word for word. **Not claimed** = deliberat
 | R21 | Tasks needed is unrelated to AUROC across the 12 monitors (rank correlation -0.02) | `results/paper_checks.json` | Ran 2026-12-27 (exploratory) |
 | R22 | With thresholds set on the same 20 tasks, 6% of monitor pairs swap order on average; GPT-5.4 and Sonnet in 44% of draws | `results/paper_checks.json` | Ran 2026-12-27 (exploratory) |
 | R23 | The 10x rule meets the simulated requirement in 48 of 48 LinuxArena cases; highest risk 4.3% | `results/paper_checks.json` | Ran 2026-12-27 (exploratory, constant chosen on these data) |
+| R24 | With 65 tasks the chance of more than doubling a 1% target is still about 13% for GPT-5 Mini and 21% for GPT-5.4 | `results/paper_checks.json` | Ran 2026-12-30 (exploratory) |
+| R25 | 20 different tasks miss all 8 of GPT-5.4's heaviest trajectories about 42% of the time; the median actual rate is then 2.4% | `results/paper_checks.json` | Ran 2026-12-30 (exploratory) |
 
 ## Not claimed
 - That any monitor *uses* shape (correlation only).
